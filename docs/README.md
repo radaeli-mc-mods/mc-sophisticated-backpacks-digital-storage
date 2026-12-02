@@ -34,3 +34,9 @@ Player guides: [Linking upgrades](player/linking.md), [Filters and source priori
 - [Integrated Dynamics — porte Forge da fase 10](integrations/INTEGRATED_DYNAMICS_PHASE_10.md) — adaptadores 1.20.1, dependências fixadas, compilação e evidência histórica, complementadas pela auditoria atual.
 
 - [Integrated Dynamics — port NeoForge 26.1.2](integrations/INTEGRATED_DYNAMICS_26_1_2.md)
+
+## Roadmap de evolução (planos propostos)
+
+- [Tema 1 — Complementos Sophisticated](roadmap/COMPLEMENTOS.md) — XP Pump, Tool Swapper, Stonecutter, Auto-Smelting e Battery remotos.
+- [Tema 2 — Novos Upgrades de Storage Digital](roadmap/NOVOS.md) — Autocraft sob demanda, Remote Terminal, Remote Loadout e Remote Overflow Void.
+- [Tema 3 — Qualidade de Vida (QoL) & Fluxo](roadmap/QOL.md) — Network Link Card, Keybinds, Auto Deposit/Restock com cotas, Diagnóstico de Conexão e suporte a EMI/REI.
