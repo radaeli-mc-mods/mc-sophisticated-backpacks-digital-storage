@@ -13,7 +13,7 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 process.chdir(root);
 const cache = path.join(root, ".cache/verification");
 await fs.mkdir(cache, { recursive: true });
-function run(args, expected = 0) {
+function run(args, expected = 0, env = {}) {
   const r = spawnSync(
     process.execPath,
     [
@@ -25,7 +25,7 @@ function run(args, expected = 0) {
       "sections.logo.format=png",
       ...args,
     ],
-    { encoding: "utf8" },
+    { encoding: "utf8", env: { ...process.env, ...env } },
   );
   assert.equal(r.status, expected, r.stderr);
   return r;
@@ -83,16 +83,9 @@ await fs.copyFile(
   path.join(theme, "theme.css"),
 );
 run(["--section", "logo", "--theme", theme, ...output]);
-const font = path.join(
-  kitRoot,
-  "node_modules/@fontsource/shantell-sans/files/shantell-sans-latin-400-normal.woff2",
-);
-await fs.rename(font, font + ".verification");
-try {
-  run(["--section", "logo", ...output], 1);
-} finally {
-  await fs.rename(font + ".verification", font);
-}
+run(["--section", "logo", ...output], 1, {
+  MEDIA_KIT_FONT: path.join(cache, "missing-font.ttf"),
+});
 run(["--all", ...output]);
 const browser = await chromium.launch();
 try {
@@ -122,8 +115,8 @@ try {
     ["row", "row-reverse", "row", "row-reverse", "row"],
   );
   assert.ok(
-    await page.evaluate(() => document.fonts.check("31px Shantell")),
-    "Shantell Sans must load",
+    await page.evaluate(() => document.fonts.check("31px Minecraft")),
+    "Minecraft font must load",
   );
   for (const id of ["logo", "collection", "supplies", "utilities", "linking"]) {
     const png = await fs.readFile(path.join(cache, id + ".png"));

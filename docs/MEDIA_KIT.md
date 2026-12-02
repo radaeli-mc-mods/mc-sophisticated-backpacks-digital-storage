@@ -15,7 +15,7 @@ node cli.mjs render --manifest manifests/addon.json --all
 node cli.mjs render --manifest manifests/addon.json --section collection
 ```
 
-Dependencies and their lockfile belong to the shared engine; the addon launchers need no local npm installation. If the engine is elsewhere, set `$env:MEDIA_KIT_HOME` to its directory. The pinned Playwright package selects the Chromium revision. Fonts come from the pinned local Shantell Sans package. After installation, rendering requires no network access. If installation and execution use different browser cache locations, set `PLAYWRIGHT_BROWSERS_PATH` to the directory used for installation.
+Dependencies and their lockfile belong to the shared engine; the addon launchers need no local npm installation. If the engine is elsewhere, set `$env:MEDIA_KIT_HOME` to its directory. The pinned Playwright package selects the Chromium revision. Fonts come from the locally installed Windows `Minecraft.ttf` font (`%LOCALAPPDATA%\Microsoft\Windows\Fonts\Minecraft.ttf` or `%WINDIR%\Fonts\Minecraft.ttf`, overridable via `MEDIA_KIT_FONT`). After installation, rendering requires no network access. If installation and execution use different browser cache locations, set `PLAYWRIGHT_BROWSERS_PATH` to the directory used for installation.
 
 The output contains `logo.png`, `collection.png`, `supplies.png`, `utilities.png`, `linking.png`, and a self-contained `preview.html`. The default destination is `docs/gallery/media-kit`. Individual exports update only their PNG; the HTML preview always includes all manifest sections and therefore requires all their images.
 
