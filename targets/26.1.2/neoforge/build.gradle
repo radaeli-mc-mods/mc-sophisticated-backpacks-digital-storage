@@ -169,7 +169,7 @@ def validateNativeReport = { File report ->
  if (report.path.contains('restart')) required += backends.collect { 'restart_' + it }
  else {
   backends.each { backend ->
-   ['deposit', 'restock', 'pickup', 'magnet', 'refill', 'feeding', 'alchemy', 'pump', 'crafting', 'access_contract'].each { upgrade ->
+   ['deposit', 'restock', 'pickup', 'magnet', 'refill', 'feeding', 'alchemy', 'pump', 'xp_pump', 'crafting', 'access_contract'].each { upgrade ->
     required += backend + '_' + upgrade
     if (upgrade in ['deposit', 'restock', 'crafting']) required += backend + '_' + upgrade + '_placed'
     if (!(upgrade in ['deposit', 'restock', 'access_contract'])) required += backend + '_' + upgrade + '_backpack_first'

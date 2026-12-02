@@ -4,9 +4,9 @@
 
 **Baseline de aceite — 2026-11-25 (P12):** o usuário informou validação em jogo nos três loaders e betas sem feedback negativo. Esse aceite substitui as anotações antigas de pendência geral de Integrated Dynamics, sem comprovar individualmente cada cenário das listas históricas. As correções desta auditoria têm evidência automatizada própria; não houve nova sessão manual de jogo nesta rodada. Veja o [relatório e a matriz de correções](relatorio-integrated-dynamics.md).
 
-Este documento consolida as decisões aprovadas e os critérios dos upgrades universais. Deposit, Restock, Pickup, Magnet, Refill, Feeding, Alchemy, Pump e Crafting têm implementação nos três targets dos dois loaders. Consulte a arquitetura e cada plano individual para o estado da validação por função e backend.
+Este documento consolida as decisões aprovadas e os critérios dos upgrades universais. Deposit, Restock, Pickup, Magnet, Refill, Feeding, Alchemy, Pump, XP Pump e Crafting têm implementação nos três targets dos dois loaders. Consulte a arquitetura e cada plano individual para o estado da validação por função e backend.
 
-Forge 1.20.1 e NeoForge 1.21.1 preservam suas suítes e os nove upgrades em builds independentes. Forge produz JAR reobfuscado. NeoForge 26.1.2 concentra a nova matriz de redes reais. Comandos, evidências e limites ficam em [MULTILOADER.md](MULTILOADER.md) e no [porte 26.1.2](PORT_26_1_2.md).
+Forge 1.20.1 e NeoForge 1.21.1 preservam suas suítes e os dez upgrades em builds independentes. Forge produz JAR reobfuscado. NeoForge 26.1.2 concentra a nova matriz de redes reais. Comandos, evidências e limites ficam em [MULTILOADER.md](MULTILOADER.md) e no [porte 26.1.2](PORT_26_1_2.md).
 
 A [arquitetura atual](ARCHITECTURE.md) descreve a base existente. O [PRD](PRD.md) permanece como registro do MVP original. Em caso de diferença de escopo, este documento e os planos individuais definem a evolução posterior ao MVP.
 
@@ -24,9 +24,10 @@ Todos os IDs de itens e receitas usam o namespace `sophisticated_backpacks_digit
 | Feeding | `remote_feeding_upgrade` | Sim | Sim | Sim | [Feeding](upgrades/FEEDING.md) |
 | Alchemy | `remote_alchemy_upgrade` | Sim | Sim | Sim | [Alchemy](upgrades/ALCHEMY.md) |
 | Pump | `remote_pump_upgrade` | Sim | Sim | Incompatível com fluidos | [Pump](upgrades/PUMP.md) |
+| XP Pump | `remote_xp_pump_upgrade` | Sim | Sim | Incompatível com fluidos | [XP Pump](upgrades/XP_PUMP.md) |
 | Crafting | `remote_crafting_upgrade` | Sim | Sim | Sim | [Crafting](upgrades/CRAFTING.md) |
 
-“Sim” expressa o suporte planejado, não aprovação antecipada dos testes. Tom’s pode ser vinculado ao Pump, mas o item informa incompatibilidade e não executa a função.
+“Sim” expressa o suporte planejado, não aprovação antecipada dos testes. Tom’s pode ser vinculado ao Pump e ao XP Pump, mas o item informa incompatibilidade e não executa a função.
 
 ## Premissas compartilhadas
 

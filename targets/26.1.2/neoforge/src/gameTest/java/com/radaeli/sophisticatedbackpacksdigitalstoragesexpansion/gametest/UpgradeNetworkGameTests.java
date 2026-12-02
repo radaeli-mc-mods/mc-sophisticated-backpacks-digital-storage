@@ -35,7 +35,7 @@ import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage.*;
 public final class UpgradeNetworkGameTests {
     private static final String ID = "digitalstorage_tests";
     private static final List<String> BACKENDS = List.of("ae2", "refinedstorage", "toms_storage", "scc", "integrateddynamics");
-    private static final List<String> UPGRADES = List.of("deposit", "restock", "pickup", "magnet", "refill", "feeding", "alchemy", "pump", "crafting", "access_contract");
+    private static final List<String> UPGRADES = List.of("deposit", "restock", "pickup", "magnet", "refill", "feeding", "alchemy", "pump", "xp_pump", "crafting", "access_contract");
     private static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, ID);
     private final Map<String, DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>>> tests = new LinkedHashMap<>();
 
@@ -100,7 +100,7 @@ public final class UpgradeNetworkGameTests {
         helper.assertTrue(ModList.get().isLoaded("sophisticatedcore") && ModList.get().isLoaded("sophisticatedbackpacks"), "Required Sophisticated mods were not loaded");
         helper.assertTrue(ModList.get().isLoaded("guideme") == expectedBackends().contains("ae2"), "Unexpected GuideME profile");
         for (String backend : BACKENDS) helper.assertTrue(ModList.get().isLoaded(backend) == (expectedBackends().contains(backend) || (backend.equals("integrateddynamics") && System.getProperty("digitalstorage.backendProfile").equals("dynamics"))), "Unexpected mod profile: " + backend);
-        helper.assertTrue(ModItems.ITEMS.getEntries().size() == 9, "Expected all nine upgrades");
+        helper.assertTrue(ModItems.ITEMS.getEntries().size() == 10, "Expected all ten upgrades");
         helper.succeed();
     }
     private void run(GameTestHelper helper, String backend, String upgrade, boolean backpackFirst) {
@@ -264,6 +264,54 @@ public final class UpgradeNetworkGameTests {
                     var fluid = FluidStorageAdapterRegistry.connect(player, Optional.of(network.binding()), SourceLocation.carriedBy(player), FluidStorageAccess.EXTRACT).target().orElseThrow();
                     helper.assertTrue(player.getMainHandItem().is(Items.WATER_BUCKET) && fluid.getAvailableFluids(player).stream().mapToLong(FluidStorageAmount::amountMb).sum() == 0, "Pump output lost or duplicated fluid");
                 }).thenSucceed();
+            }
+            case "xp_pump" -> {
+                if (backpackFirst) {
+                    storage.getUpgradeHandler().set(1, ItemResource.of(net.p3pp3rf1y.sophisticatedbackpacks.init.ModItems.TANK_UPGRADE.get()), 1);
+                }
+                var xpPump = (RemoteXpPumpUpgradeWrapper) storage.getUpgradeHandler().getSlotWrappers().get(0);
+                final long expectedPoints = net.p3pp3rf1y.sophisticatedcore.util.XpHelper.getExperienceForLevel(4);
+                final long expectedMb = expectedPoints * 20L;
+                player.giveExperienceLevels(4);
+                xpPump.setDirection(net.p3pp3rf1y.sophisticatedcore.upgrades.xppump.AutomationDirection.INPUT);
+                xpPump.setLevel(0);
+                xpPump.setMendItems(false);
+                if (network.backend().equals("toms_storage")) {
+                    for (var access : FluidStorageAccess.values()) helper.assertTrue(FluidStorageAdapterRegistry.connect(player,
+                            Optional.of(network.binding()), SourceLocation.carriedBy(player), access).status() == FluidStorageConnection.Status.UNSUPPORTED_FLUIDS,
+                            "Tom's did not report its explicit fluid incompatibility");
+                    xpPump.tick(player, player.level(), player.blockPosition());
+                    long localMb = storage.getFluidHandler().map(LocalFluidAccess::of).map(fh -> fh.getFluidInTank(0).getAmount()).orElse(0);
+                    int tomsXp = net.p3pp3rf1y.sophisticatedcore.util.XpHelper.getPlayerTotalExperience(player);
+                    helper.assertTrue(tomsXp == expectedPoints && localMb == 0L,
+                            "Tom's incompatible XP Pump changed player XP (" + tomsXp + "/" + expectedPoints + ") or local tank (" + localMb + ")");
+                    helper.succeed();
+                } else {
+                    var localFluid = storage.getFluidHandler().map(LocalFluidAccess::of).orElse(null);
+                    helper.startSequence().thenWaitUntil(() -> {
+                        xpPump.tick(player, player.level(), player.blockPosition());
+                        var fluid = FluidStorageAdapterRegistry.connect(player, Optional.of(network.binding()), SourceLocation.carriedBy(player), FluidStorageAccess.EXTRACT).target().orElseThrow();
+                        long networkMb = fluid.getAvailableFluids(player).stream().mapToLong(FluidStorageAmount::amountMb).sum();
+                        long localMb = localFluid == null ? 0L : localFluid.getFluidInTank(0).getAmount();
+                        long expectedNetworkMb = backpackFirst ? 0L : expectedMb;
+                        long expectedLocalMb = backpackFirst ? expectedMb : 0L;
+                        int playerXp = net.p3pp3rf1y.sophisticatedcore.util.XpHelper.getPlayerTotalExperience(player);
+                        helper.assertTrue(playerXp == 0 && networkMb == expectedNetworkMb && localMb == expectedLocalMb,
+                                "XP Pump store did not conserve XP and priority (xp=" + playerXp + ", net=" + networkMb + "/" + expectedNetworkMb + ", local=" + localMb + "/" + expectedLocalMb + ")");
+                    }).thenExecute(() -> {
+                        xpPump.setDirection(net.p3pp3rf1y.sophisticatedcore.upgrades.xppump.AutomationDirection.OUTPUT);
+                        xpPump.setLevel(10);
+                    }).thenWaitUntil(() -> {
+                        xpPump.tick(player, player.level(), player.blockPosition());
+                        var fluid = FluidStorageAdapterRegistry.connect(player, Optional.of(network.binding()), SourceLocation.carriedBy(player), FluidStorageAccess.EXTRACT).target().orElseThrow();
+                        long networkMb = fluid.getAvailableFluids(player).stream().mapToLong(FluidStorageAmount::amountMb).sum();
+                        long localMb = localFluid == null ? 0L : localFluid.getFluidInTank(0).getAmount();
+                        long actualXp = com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.xp.XpTransferPlanner.experienceForLevel(player.experienceLevel)
+                                + Math.round(player.experienceProgress * player.getXpNeededForNextLevel());
+                        helper.assertTrue(actualXp == expectedPoints && networkMb == 0L && localMb == 0L,
+                                "XP Pump take lost or duplicated XP (xp=" + actualXp + "/" + expectedPoints + ", net=" + networkMb + ", local=" + localMb + ")");
+                    }).thenSucceed();
+                }
             }
             case "crafting" -> {
                 target.insert(new ItemStack(Items.OAK_PLANKS, 4), player);

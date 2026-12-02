@@ -120,6 +120,18 @@
           "pixelated": true
         },
         {
+          "id": "xp_pump",
+          "title": "Remote XP Pump",
+          "description": "Store and retrieve player XP as fluid using your linked network or backpack tank.",
+          "bullets": [
+            "Repair Mending items directly from stored XP.",
+            "Tom’s Storage supports items only."
+          ],
+          "image": "../assets/upgrades/remote_xp_pump_upgrade.png",
+          "alt": "Remote XP Pump upgrade",
+          "pixelated": true
+        },
+        {
           "id": "crafting",
           "title": "Remote Crafting",
           "description": "Fill your crafting grid with ingredients from your backpack and network.",

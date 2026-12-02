@@ -20,6 +20,8 @@ public final class RemoteUpgradeRegistrations {
             new UpgradeContainerType<>(RemoteAlchemyUpgradeContainer::new);
     public static final UpgradeContainerType<RemotePumpUpgradeWrapper, RemotePumpUpgradeContainer> PUMP =
             new UpgradeContainerType<>(RemotePumpUpgradeContainer::new);
+    public static final UpgradeContainerType<RemoteXpPumpUpgradeWrapper, RemoteXpPumpUpgradeContainer> XP_PUMP =
+            new UpgradeContainerType<>(RemoteXpPumpUpgradeContainer::new);
 
     private RemoteUpgradeRegistrations() {
     }
@@ -31,6 +33,7 @@ public final class RemoteUpgradeRegistrations {
         register(ModItems.REMOTE_FEEDING_UPGRADE.getId(), FEEDING);
         register(ModItems.REMOTE_ALCHEMY_UPGRADE.getId(), ALCHEMY);
         register(ModItems.REMOTE_PUMP_UPGRADE.getId(), PUMP);
+        register(ModItems.REMOTE_XP_PUMP_UPGRADE.getId(), XP_PUMP);
         register(ModItems.REMOTE_CRAFTING_UPGRADE.getId(), RemoteCraftingUpgradeContainer.TYPE);
     }
 

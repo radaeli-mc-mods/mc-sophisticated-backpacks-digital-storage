@@ -14,6 +14,7 @@ import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.Remote
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemotePumpUpgradeItem;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteRefillUpgradeItem;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteRestockUpgradeItem;
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteXpPumpUpgradeItem;
 
 public final class ModItems {
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(
@@ -36,6 +37,9 @@ public final class ModItems {
             "remote_alchemy_upgrade", RemoteAlchemyUpgradeItem::new);
     public static final RegistryObject<RemotePumpUpgradeItem> REMOTE_PUMP_UPGRADE = ITEMS.register(
             "remote_pump_upgrade", RemotePumpUpgradeItem::new);
+    public static final RegistryObject<RemoteXpPumpUpgradeItem> REMOTE_XP_PUMP_UPGRADE = ITEMS.register(
+            "remote_xp_pump_upgrade", () -> new RemoteXpPumpUpgradeItem(
+                    () -> net.p3pp3rf1y.sophisticatedbackpacks.init.ModItems.XP_PUMP_UPGRADE.get().getXpPumpUpgradeConfig()));
     public static final RegistryObject<RemoteCraftingUpgradeItem> REMOTE_CRAFTING_UPGRADE = ITEMS.register(
             "remote_crafting_upgrade", RemoteCraftingUpgradeItem::new);
 
