@@ -124,6 +124,8 @@ public final class ForgeStorageGameTests {
         tests.everyNativeBackpackTierCanTransferAWholeBucketWithoutATank();
         tests.reservationSurvivesItemCopyWithNbtAndBlocksUnlinking();
         tests.nativePlacedBackpackClassLoadsWithTheFluidCapabilityMixin();
+        new com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteXpPumpUpgradeTest()
+                .runAll(helper.getLevel());
         helper.succeed();
     }
 

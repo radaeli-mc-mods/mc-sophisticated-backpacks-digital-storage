@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.8.0] - 2026-12-02
+
+### Added
+
+- Added the XP Pump Upgrade - Store and retrieve player XP as fluid using the linked network or backpack tank, and repair Mending items.
+
 ## [0.7.0] - 2026-11-22
 
 ### Changed

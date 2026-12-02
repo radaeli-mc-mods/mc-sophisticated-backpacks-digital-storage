@@ -1,6 +1,6 @@
 # Remote XP Pump — plano de implementação
 
-> **Tema:** [Complementos Sophisticated](../COMPLEMENTOS.md) · **Estado:** proposto (não implementado)
+> **Tema:** [Complementos Sophisticated](../COMPLEMENTOS.md) · **Estado:** promovido para plano oficial em [docs/upgrades/XP_PUMP.md](../../upgrades/XP_PUMP.md) (decisões aprovadas: tentar combinar fluido de XP existente na rede primeiro; transferências manuais sem teto).
 
 ## 1. Objetivo e comportamento
 

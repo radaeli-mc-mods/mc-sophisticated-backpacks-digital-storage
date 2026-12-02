@@ -334,7 +334,8 @@ tasks.register('verifyForgeResources') {
         def recipeDir = new File(resources, "data/${mod_id}/recipes")
         ['remote_deposit_upgrade', 'remote_restock_upgrade', 'remote_pickup_upgrade',
          'remote_magnet_upgrade', 'remote_refill_upgrade', 'remote_feeding_upgrade',
-         'remote_alchemy_upgrade', 'remote_pump_upgrade', 'remote_crafting_upgrade'].each { recipeName ->
+         'remote_alchemy_upgrade', 'remote_pump_upgrade', 'remote_xp_pump_upgrade',
+         'remote_crafting_upgrade'].each { recipeName ->
             def recipeFile = new File(recipeDir, "${recipeName}.json")
             if (!recipeFile.isFile()) {
                 throw new GradleException("Missing Forge recipe: ${recipeFile}")

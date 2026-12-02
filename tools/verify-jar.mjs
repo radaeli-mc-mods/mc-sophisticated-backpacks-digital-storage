@@ -82,7 +82,7 @@ if (integratedSupported) {
     assert.equal(locale[`backend.${modId}.integrateddynamics${suffix}`], 'Integrated Dynamics');
   }
 }
-for (const upgrade of ['deposit','restock','pickup','magnet','refill','feeding','alchemy','pump','crafting']) {
+for (const upgrade of ['deposit','restock','pickup','magnet','refill','feeding','alchemy','pump','xp_pump','crafting']) {
   const item = `remote_${upgrade}_upgrade`;
   assert(tag.values.includes(`${modId}:${item}`), `Missing upgrade tag: ${item}`);
   JSON.parse(read(`data/${modId}/${recipes}/${item}.json`));
@@ -119,4 +119,4 @@ for (const name of ['PickupContextMixin','MagnetUpgradeWrapperAccessor','ItemEnt
   assert(mixins.mixins.includes(name), `Missing Mixin: ${name}`);
   assert(entries.has(packagePath + 'mixin/' + name + '.class'), `Missing Mixin class: ${name}`);
 }
-console.log(`Verified ${loader} ${minecraft}: nine upgrades, resources, metadata, bytecode and packaging`);
+console.log(`Verified ${loader} ${minecraft}: ten upgrades, resources, metadata, bytecode and packaging`);
