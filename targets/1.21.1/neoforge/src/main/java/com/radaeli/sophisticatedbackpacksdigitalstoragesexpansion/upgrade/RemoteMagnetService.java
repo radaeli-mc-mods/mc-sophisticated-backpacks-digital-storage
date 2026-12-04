@@ -142,7 +142,7 @@ final class RemoteMagnetService {
     }
 
     /** Placed backpacks provide null; use only a live nearby player, never a fake player or saved owner. */
-    private static ServerPlayer interactingPlayer(Entity entity, Level level, BlockPos origin) {
+    static ServerPlayer interactingPlayer(Entity entity, Level level, BlockPos origin) {
         if (entity instanceof ServerPlayer player) {
             return validPlayer(player) ? player : null;
         }

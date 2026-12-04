@@ -7,7 +7,7 @@ Player guides: [Linking upgrades](player/linking.md), [Filters and source priori
 - [PRD do MVP](PRD.md) — requisitos, conectividade e critérios de aceitação para depósitos de mochila em sistemas de storage digital.
 - [Auditoria e correções Integrated Dynamics](relatorio-integrated-dynamics.md) — achados, commits, regressões e limites; documento interno.
 - [Arquitetura implementada](ARCHITECTURE.md) — responsabilidades compartilhadas, contratos, proteções e estado atual da integração.
-- [Planos dos upgrades universais](UPGRADES.md) — premissas aprovadas, contratos, sequência e critérios de validação dos nove upgrades.
+- [Planos dos upgrades universais](UPGRADES.md) — premissas aprovadas, contratos, sequência e critérios de validação dos upgrades.
 - [Porte NeoForge 26.1.2](PORT_26_1_2.md) — decisões aprovadas, contratos transacionais e matriz automatizada.
 - [Base multiloader](MULTILOADER.md) — três targets, comandos, artefatos e limites de validação.
 - [Linha visual dos upgrades remotos](design/UPGRADE_VISUALS.md) — guideline de sprites, cores por rede e animações de vínculo.
@@ -23,6 +23,7 @@ Player guides: [Linking upgrades](player/linking.md), [Filters and source priori
 - [Alchemy](upgrades/ALCHEMY.md) — consumíveis condicionais para o portador.
 - [Pump](upgrades/PUMP.md) — transferência de fluidos com suporte por capacidade.
 - [XP Pump](upgrades/XP_PUMP.md) — transferência de experiência como fluido e reparo com Mending.
+- [Auto-Smelting](upgrades/AUTO_SMELTING.md) — fundição na mochila com combustível e saída pela rede.
 - [Crafting](upgrades/CRAFTING.md) — bancada com busca de ingredientes na rede e na mochila.
 
 - [SCC integration](integrations/SCC.md) — audited APIs, implementation phases and pending runtime matrix.

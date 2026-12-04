@@ -8,6 +8,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteDepositUpgradeItem;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteCraftingUpgradeItem;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteAlchemyUpgradeItem;
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteAutoSmeltingUpgradeItem;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteFeedingUpgradeItem;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteMagnetUpgradeItem;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemotePickupUpgradeItem;
@@ -40,6 +41,9 @@ public final class ModItems {
     public static final RegistryObject<RemoteXpPumpUpgradeItem> REMOTE_XP_PUMP_UPGRADE = ITEMS.register(
             "remote_xp_pump_upgrade", () -> new RemoteXpPumpUpgradeItem(
                     () -> net.p3pp3rf1y.sophisticatedbackpacks.init.ModItems.XP_PUMP_UPGRADE.get().getXpPumpUpgradeConfig()));
+    public static final RegistryObject<RemoteAutoSmeltingUpgradeItem> REMOTE_AUTO_SMELTING_UPGRADE = ITEMS.register(
+            "remote_auto_smelting_upgrade", () -> new RemoteAutoSmeltingUpgradeItem(
+                    () -> net.p3pp3rf1y.sophisticatedbackpacks.init.ModItems.AUTO_SMELTING_UPGRADE.get().getAutoCookingUpgradeConfig()));
     public static final RegistryObject<RemoteCraftingUpgradeItem> REMOTE_CRAFTING_UPGRADE = ITEMS.register(
             "remote_crafting_upgrade", RemoteCraftingUpgradeItem::new);
 

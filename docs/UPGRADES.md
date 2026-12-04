@@ -4,9 +4,9 @@
 
 **Baseline de aceite — 2026-11-25 (P12):** o usuário informou validação em jogo nos três loaders e betas sem feedback negativo. Esse aceite substitui as anotações antigas de pendência geral de Integrated Dynamics, sem comprovar individualmente cada cenário das listas históricas. As correções desta auditoria têm evidência automatizada própria; não houve nova sessão manual de jogo nesta rodada. Veja o [relatório e a matriz de correções](relatorio-integrated-dynamics.md).
 
-Este documento consolida as decisões aprovadas e os critérios dos upgrades universais. Deposit, Restock, Pickup, Magnet, Refill, Feeding, Alchemy, Pump, XP Pump e Crafting têm implementação nos três targets dos dois loaders. Consulte a arquitetura e cada plano individual para o estado da validação por função e backend.
+Este documento consolida as decisões aprovadas e os critérios dos upgrades universais. Deposit, Restock, Pickup, Magnet, Refill, Feeding, Alchemy, Pump, XP Pump, Auto-Smelting e Crafting têm implementação nos três targets dos dois loaders. Consulte a arquitetura e cada plano individual para o estado da validação por função e backend.
 
-Forge 1.20.1 e NeoForge 1.21.1 preservam suas suítes e os dez upgrades em builds independentes. Forge produz JAR reobfuscado. NeoForge 26.1.2 concentra a nova matriz de redes reais. Comandos, evidências e limites ficam em [MULTILOADER.md](MULTILOADER.md) e no [porte 26.1.2](PORT_26_1_2.md).
+Forge 1.20.1 e NeoForge 1.21.1 preservam suas suítes e os onze upgrades em builds independentes. Forge produz JAR reobfuscado. NeoForge 26.1.2 concentra a nova matriz de redes reais. Comandos, evidências e limites ficam em [MULTILOADER.md](MULTILOADER.md) e no [porte 26.1.2](PORT_26_1_2.md).
 
 A [arquitetura atual](ARCHITECTURE.md) descreve a base existente. O [PRD](PRD.md) permanece como registro do MVP original. Em caso de diferença de escopo, este documento e os planos individuais definem a evolução posterior ao MVP.
 
@@ -25,6 +25,7 @@ Todos os IDs de itens e receitas usam o namespace `sophisticated_backpacks_digit
 | Alchemy | `remote_alchemy_upgrade` | Sim | Sim | Sim | [Alchemy](upgrades/ALCHEMY.md) |
 | Pump | `remote_pump_upgrade` | Sim | Sim | Incompatível com fluidos | [Pump](upgrades/PUMP.md) |
 | XP Pump | `remote_xp_pump_upgrade` | Sim | Sim | Incompatível com fluidos | [XP Pump](upgrades/XP_PUMP.md) |
+| Auto-Smelting | `remote_auto_smelting_upgrade` | Sim | Sim | Sim | [Auto-Smelting](upgrades/AUTO_SMELTING.md) |
 | Crafting | `remote_crafting_upgrade` | Sim | Sim | Sim | [Crafting](upgrades/CRAFTING.md) |
 
 “Sim” expressa o suporte planejado, não aprovação antecipada dos testes. Tom’s pode ser vinculado ao Pump e ao XP Pump, mas o item informa incompatibilidade e não executa a função.
@@ -101,7 +102,7 @@ Padrão de receita 3×3 compartilhado pelos upgrades, com resultado de uma unida
 | Diamante | Upgrade Sophisticated da função | Diamante |
 | Pó de redstone | Vazio | Pó de redstone |
 
-Nos targets Forge 1.20.1, NeoForge 1.21.1 e NeoForge 26.1.2, os nove upgrades seguem a [linha visual dos upgrades remotos](design/UPGRADE_VISUALS.md), aprovada em 2026-10-31: o ícone original de cada upgrade é preservado; moldura de ardósia; um canto por rede (AE2, SCC, TSS, RS); tela verde sem vínculo; tela escura e ícone na cor da rede quando vinculado; animação de vínculo e de troca de rede no slot, na mão e no mundo. O estado visual vem do vínculo, então isso não cria itens nem tiers por rede. O Forge 1.20.1 usa os mesmos sprites, modelos e animação. No piloto Integrated 1.21.1, o quinto backend mantém as quatro quinas, usa ciano Menril no ícone e marca superior em `(7,1)`/`(8,1)`, origem da animação. No 26.1.2, Integrated usa o índice 5 e o canvas usa 6; ver [fase 10](integrations/INTEGRATED_DYNAMICS_26_1_2.md). Traduções PT-BR e EN-US devem cobrir nomes, configurações, estados e erros.
+Nos targets Forge 1.20.1, NeoForge 1.21.1 e NeoForge 26.1.2, os upgrades seguem a [linha visual dos upgrades remotos](design/UPGRADE_VISUALS.md), aprovada em 2026-10-31: o ícone original de cada upgrade é preservado; moldura de ardósia; um canto por rede (AE2, SCC, TSS, RS); tela verde sem vínculo; tela escura e ícone na cor da rede quando vinculado; animação de vínculo e de troca de rede no slot, na mão e no mundo. O estado visual vem do vínculo, então isso não cria itens nem tiers por rede. O Forge 1.20.1 usa os mesmos sprites, modelos e animação. No piloto Integrated 1.21.1, o quinto backend mantém as quatro quinas, usa ciano Menril no ícone e marca superior em `(7,1)`/`(8,1)`, origem da animação. No 26.1.2, Integrated usa o índice 5 e o canvas usa 6; ver [fase 10](integrations/INTEGRATED_DYNAMICS_26_1_2.md). Traduções PT-BR e EN-US devem cobrir nomes, configurações, estados e erros.
 
 <a id="P08"></a>
 ### P08 — Transferência e recuperação
@@ -211,4 +212,4 @@ Manter a arquitetura sincronizada com o código. A implementação foi compilada
 
 ## SCC 1.5.3
 
-NeoForge usa o adaptador SCC 1.5.3 nos nove upgrades. O Pump aceita fluidos sem componentes adicionais. Os cenários em jogo continuam descritos nas [fases do SCC](integrations/SCC.md) e no [plano de Crafting](upgrades/CRAFTING.md). No Forge, os backends são AE2, Refined Storage, Tom’s e Integrated Dynamics; SCC continua exclusivo dos targets NeoForge.
+NeoForge usa o adaptador SCC 1.5.3 nos upgrades. O Pump aceita fluidos sem componentes adicionais. Os cenários em jogo continuam descritos nas [fases do SCC](integrations/SCC.md) e no [plano de Crafting](upgrades/CRAFTING.md). No Forge, os backends são AE2, Refined Storage, Tom’s e Integrated Dynamics; SCC continua exclusivo dos targets NeoForge.

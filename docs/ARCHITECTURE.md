@@ -383,3 +383,14 @@ P01–P12 e [XP_PUMP.md](upgrades/XP_PUMP.md): `remote_xp_pump_upgrade` implemen
 - **Custódia e quarentena:** `XpFluidReservation` persiste unidade do fluido (`amount = 1`), `amount_mb` (`long`), `remote_origin` e estado (`RESERVED`, `RECOVERING`, `IN_FLIGHT`), bloqueando `canChangeBinding` enquanto pendente. `FluidTransferGuard` envolve todas as operações para impedir autoprocessamento via tanque externo da mesma mochila.
 - **Diferenças de plataforma isoladas nos targets:** Forge 1.20.1 persiste controles via `NBTHelper` (`"direction"`, `"level"`, `"levelsToStore"`, `"levelsToTake"`, `"mendItems"`) e detecta Mending por `Enchantments.MENDING`; NeoForge 1.21.1 e 26.1.2 usam `ModCoreDataComponents` e `EnchantmentEffectComponents.REPAIR_WITH_XP`; em 26.1.2, Mending grava a durabilidade de volta no slot de equipamento transacional via `InventoryHelper.set(...)`.
 - **Verificação automatizada:** `common:test`, NeoForge `1.21.1` (`check` com `verify-jar.mjs` de 10 upgrades e `check -PbackendProfile=full` com 16 GameTests), Forge `1.20.1` (`check` com 17 GameTests, `check -PbackendProfile=full` com 32 GameTests, `verifyForgeResources`, `verifyForgeProductionJar` e `verify-jar.mjs` de 10 upgrades) e NeoForge `26.1.2` (`test` com 106 JUnit tests e `check -PbackendProfile=all` com 126 GameTests em redes reais incluindo `xp_pump` / `xp_pump_backpack_first`, 7 testes `runRestartVerify` e `verify-jar.mjs` de 10 upgrades) passaram. Validação manual em jogo ([P12](UPGRADES.md#P12)) permanece pendente.
+
+## Remote Auto-Smelting — implementação (2026-12-04)
+
+P01–P12 e [AUTO_SMELTING.md](upgrades/AUTO_SMELTING.md): `remote_auto_smelting_upgrade` existe nos três targets e estende `AutoCookingUpgradeWrapper`.
+
+- **Ordem do tick:** `RemoteAutoSmeltingService` roda antes de `super.tick`: custódia pendente, saída, recipiente vazio e combustível. Entrada, cozimento, XP e fallbacks locais permanecem nativos (os métodos de puxada/saída nativos são privados).
+- **Planejamento comum:** `cooking/RemoteCookingPlanner` define lotes (`1/8/16/32/64`, padrão `8`), preferência de carvão e a decisão de reabastecer.
+- **Contexto:** reutiliza a resolução de jogador do Magnet (`RemoteMagnetService.interactingPlayer`); sem jogador ou vínculo não há acesso remoto, mas custódia conhecida ainda pode voltar à mochila.
+- **Custódia:** `ItemDeliveryJournal` com etapas `smelting.*`; entrega incerta fica em quarentena e bloqueia revínculo. A XP acumulada vai a tanques locais após um escoamento remoto, espelhando o push nativo.
+- **Targets:** 1.20.1 usa NBT e `ForgeHooks.getBurnTime`; 26.1.2 usa `RecipePropertySet.FURNACE_INPUT`, `FuelValues` e `LocalItemAccess`.
+- **Verificação:** JUnit do planner e de regressão 1.21.1, e GameTests `auto_smelting`/`auto_smelting_backpack_first` em redes reais 26.1.2. Validação manual em jogo ([P12](UPGRADES.md#P12)) pendente.

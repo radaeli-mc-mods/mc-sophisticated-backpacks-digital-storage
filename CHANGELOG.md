@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Added the Remote Auto-Smelting Upgrade - Smelt backpack items using fuel from the backpack or linked network and send the results to either one.
+
 ## [0.8.0] - 2026-12-02
 
 ### Added

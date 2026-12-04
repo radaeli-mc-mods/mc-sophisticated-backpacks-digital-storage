@@ -132,6 +132,18 @@
           "pixelated": true
         },
         {
+          "id": "auto-smelting",
+          "title": "Remote Auto-Smelting",
+          "description": "Smelt backpack items with fuel from your linked network.",
+          "bullets": [
+            "Send results to the network or backpack.",
+            "Choose which fuel to pull and how much."
+          ],
+          "image": "../assets/upgrades/remote_auto_smelting_upgrade.png",
+          "alt": "Remote Auto-Smelting upgrade",
+          "pixelated": true
+        },
+        {
           "id": "crafting",
           "title": "Remote Crafting",
           "description": "Fill your crafting grid with ingredients from your backpack and network.",
