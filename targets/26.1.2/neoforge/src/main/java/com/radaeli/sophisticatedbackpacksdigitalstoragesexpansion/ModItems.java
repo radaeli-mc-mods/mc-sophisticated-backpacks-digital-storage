@@ -6,6 +6,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteDepositUpgradeItem;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteCraftingUpgradeItem;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteAlchemyUpgradeItem;
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteAutoSmeltingUpgradeItem;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteFeedingUpgradeItem;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteMagnetUpgradeItem;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemotePickupUpgradeItem;
@@ -38,6 +39,10 @@ public final class ModItems {
     public static final DeferredItem<RemoteXpPumpUpgradeItem> REMOTE_XP_PUMP_UPGRADE = ITEMS.registerItem(
             "remote_xp_pump_upgrade", properties -> new RemoteXpPumpUpgradeItem(
                     () -> net.p3pp3rf1y.sophisticatedbackpacks.init.ModItems.XP_PUMP_UPGRADE.get().getXpPumpUpgradeConfig(),
+                    properties));
+    public static final DeferredItem<RemoteAutoSmeltingUpgradeItem> REMOTE_AUTO_SMELTING_UPGRADE = ITEMS.registerItem(
+            "remote_auto_smelting_upgrade", properties -> new RemoteAutoSmeltingUpgradeItem(
+                    () -> net.p3pp3rf1y.sophisticatedbackpacks.init.ModItems.AUTO_SMELTING_UPGRADE.get().getAutoCookingUpgradeConfig(),
                     properties));
     public static final DeferredItem<RemoteCraftingUpgradeItem> REMOTE_CRAFTING_UPGRADE = ITEMS.registerItem(
             "remote_crafting_upgrade", RemoteCraftingUpgradeItem::new);

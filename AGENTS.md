@@ -22,6 +22,7 @@ Antes de editar código:
 | Alchemy / Alquimia | [ALCHEMY.md](docs/upgrades/ALCHEMY.md) |
 | Pump / Bomba | [PUMP.md](docs/upgrades/PUMP.md) |
 | XP Pump / Bomba de XP | [XP_PUMP.md](docs/upgrades/XP_PUMP.md) |
+| Auto-Smelting / Fundição automática | [AUTO_SMELTING.md](docs/upgrades/AUTO_SMELTING.md) |
 | Crafting remoto | [CRAFTING.md](docs/upgrades/CRAFTING.md) |
 
 Para mudanças compartilhadas, ler também os planos das funções afetadas. Para uma função nova, definir seu plano individual, referenciar as premissas base e incluí-lo no catálogo e no índice antes de implementar.

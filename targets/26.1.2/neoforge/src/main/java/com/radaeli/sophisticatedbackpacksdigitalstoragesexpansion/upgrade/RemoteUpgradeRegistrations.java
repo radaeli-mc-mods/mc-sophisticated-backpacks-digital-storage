@@ -1,6 +1,8 @@
 package com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade;
 
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.crafting.SmeltingRecipe;
+import net.p3pp3rf1y.sophisticatedcore.upgrades.cooking.AutoCookingUpgradeContainer;
 import net.p3pp3rf1y.sophisticatedcore.common.gui.UpgradeContainerRegistry;
 import net.p3pp3rf1y.sophisticatedcore.common.gui.UpgradeContainerType;
 
@@ -23,6 +25,10 @@ public final class RemoteUpgradeRegistrations {
     public static final UpgradeContainerType<RemoteXpPumpUpgradeWrapper, RemoteXpPumpUpgradeContainer> XP_PUMP =
             new UpgradeContainerType<>(RemoteXpPumpUpgradeContainer::new);
 
+    public static final UpgradeContainerType<RemoteAutoSmeltingUpgradeWrapper,
+            AutoCookingUpgradeContainer<SmeltingRecipe, RemoteAutoSmeltingUpgradeWrapper>> AUTO_SMELTING =
+                    new UpgradeContainerType<>(RemoteAutoSmeltingUpgradeContainer::new);
+
     private RemoteUpgradeRegistrations() {
     }
 
@@ -34,6 +40,7 @@ public final class RemoteUpgradeRegistrations {
         register(ModItems.REMOTE_ALCHEMY_UPGRADE.getId(), ALCHEMY);
         register(ModItems.REMOTE_PUMP_UPGRADE.getId(), PUMP);
         register(ModItems.REMOTE_XP_PUMP_UPGRADE.getId(), XP_PUMP);
+        register(ModItems.REMOTE_AUTO_SMELTING_UPGRADE.getId(), AUTO_SMELTING);
         register(ModItems.REMOTE_CRAFTING_UPGRADE.getId(), RemoteCraftingUpgradeContainer.TYPE);
     }
 

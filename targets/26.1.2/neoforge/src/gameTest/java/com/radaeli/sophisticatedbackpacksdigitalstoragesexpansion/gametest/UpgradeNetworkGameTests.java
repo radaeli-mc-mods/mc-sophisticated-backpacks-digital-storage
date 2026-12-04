@@ -35,7 +35,7 @@ import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage.*;
 public final class UpgradeNetworkGameTests {
     private static final String ID = "digitalstorage_tests";
     private static final List<String> BACKENDS = List.of("ae2", "refinedstorage", "toms_storage", "scc", "integrateddynamics");
-    private static final List<String> UPGRADES = List.of("deposit", "restock", "pickup", "magnet", "refill", "feeding", "alchemy", "pump", "xp_pump", "crafting", "access_contract");
+    private static final List<String> UPGRADES = List.of("deposit", "restock", "pickup", "magnet", "refill", "feeding", "alchemy", "pump", "xp_pump", "auto_smelting", "crafting", "access_contract");
     private static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, ID);
     private final Map<String, DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>>> tests = new LinkedHashMap<>();
 
@@ -100,7 +100,7 @@ public final class UpgradeNetworkGameTests {
         helper.assertTrue(ModList.get().isLoaded("sophisticatedcore") && ModList.get().isLoaded("sophisticatedbackpacks"), "Required Sophisticated mods were not loaded");
         helper.assertTrue(ModList.get().isLoaded("guideme") == expectedBackends().contains("ae2"), "Unexpected GuideME profile");
         for (String backend : BACKENDS) helper.assertTrue(ModList.get().isLoaded(backend) == (expectedBackends().contains(backend) || (backend.equals("integrateddynamics") && System.getProperty("digitalstorage.backendProfile").equals("dynamics"))), "Unexpected mod profile: " + backend);
-        helper.assertTrue(ModItems.ITEMS.getEntries().size() == 10, "Expected all ten upgrades");
+        helper.assertTrue(ModItems.ITEMS.getEntries().size() == 11, "Expected all eleven upgrades");
         helper.succeed();
     }
     private void run(GameTestHelper helper, String backend, String upgrade, boolean backpackFirst) {
@@ -313,6 +313,38 @@ public final class UpgradeNetworkGameTests {
                     }).thenSucceed();
                 }
             }
+            case "auto_smelting" -> {
+                var smelting = (RemoteAutoSmeltingUpgradeWrapper) wrapper;
+                if (backpackFirst) smelting.setSourcePriority(SourcePriority.BACKPACK_FIRST);
+                // The native input filter starts as an empty allow list.
+                smelting.getInputFilterLogic().setAllowList(false);
+                helper.assertTrue(target.insert(new ItemStack(Items.COAL, 20), player).isEmpty(), "Fuel seed failed: " + network.diagnostic(player));
+                local.insertItem(new ItemStack(Items.RAW_IRON), false);
+                local.insertItem(new ItemStack(Items.COAL, 2), false);
+                var logic = smelting.getCookingLogic();
+                // Both orders end with the local coal in the fuel slot (the native top-up) and one unit burning.
+                int expectedNetworkCoal = backpackFirst ? 20 : 12;
+                int expectedFuelSlot = backpackFirst ? 1 : 9;
+                helper.startSequence().thenWaitUntil(() -> {
+                    smelting.tick(player, player.level(), player.blockPosition());
+                    long networkIngots = count(target, player, Items.IRON_INGOT);
+                    int localIngots = countLocal(local, Items.IRON_INGOT);
+                    helper.assertTrue(logic.getCookOutput().isEmpty() && networkIngots == (backpackFirst ? 0 : 1) && localIngots == (backpackFirst ? 1 : 0),
+                            "Auto-smelting output ignored priority (net=" + networkIngots + ", local=" + localIngots + "): " + network.diagnostic(player));
+                    helper.assertTrue(count(target, player, Items.COAL) == expectedNetworkCoal && countLocal(local, Items.COAL) == 0
+                            && logic.getFuel().getCount() == expectedFuelSlot && logic.getCookInput().isEmpty() && countLocal(local, Items.RAW_IRON) == 0
+                            && !smelting.hasPendingDelivery(),
+                            "Auto-smelting fuel was not conserved (net=" + count(target, player, Items.COAL) + ", local=" + countLocal(local, Items.COAL)
+                                    + ", slot=" + logic.getFuel().getCount() + ")");
+                }).thenExecute(() -> logic.getCookingInventory().setStackInSlotWithoutValidation(
+                        net.p3pp3rf1y.sophisticatedcore.upgrades.cooking.CookingLogic.FUEL_SLOT, new ItemStack(Items.BUCKET)))
+                        .thenWaitUntil(() -> {
+                            smelting.tick(player, player.level(), player.blockPosition());
+                            helper.assertTrue(logic.getFuel().isEmpty() && count(target, player, Items.BUCKET) == 1
+                                    && countLocal(local, Items.BUCKET) == 0 && !smelting.hasPendingDelivery(),
+                                    "Empty fuel container did not return to the network exactly once");
+                        }).thenSucceed();
+            }
             case "crafting" -> {
                 target.insert(new ItemStack(Items.OAK_PLANKS, 4), player);
                 local.insertItem(new ItemStack(Items.OAK_PLANKS, 2), false);
@@ -455,6 +487,14 @@ public final class UpgradeNetworkGameTests {
                             : insertion == (operation == FluidStorageAccess.INSERT)),
                     "Fluid permissions coupled: " + operation);
         } } finally { fixture.restore().run(); }
+    }
+
+    private static int countLocal(LocalItemAccess local, Item item) {
+        int total = 0;
+        for (int slot = 0; slot < local.getSlots(); slot++) {
+            if (local.getStackInSlot(slot).is(item)) total += local.getStackInSlot(slot).getCount();
+        }
+        return total;
     }
 
     private static long count(StorageTarget target, ServerPlayer player, Item item) {

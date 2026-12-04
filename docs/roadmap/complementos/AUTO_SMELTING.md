@@ -1,6 +1,6 @@
 # Remote Auto-Smelting — plano de implementação
 
-> **Tema:** [Complementos Sophisticated](../COMPLEMENTOS.md) · **Estado:** proposto (não implementado)
+> **Tema:** [Complementos Sophisticated](../COMPLEMENTOS.md) · **Estado:** promovido para plano oficial em [docs/upgrades/AUTO_SMELTING.md](../../upgrades/AUTO_SMELTING.md), que registra implementação e validação.
 
 ## 1. Objetivo e comportamento
 
@@ -81,6 +81,6 @@ Comportamento previsto:
 
 ## 8. Decisões em aberto
 
-1. **Escopo de receitas:** começar apenas com **Remote Auto-Smelting** (fornalha universal) ou incluir no mesmo plano um seletor de modo (Smelting / Blasting / Smoking) ou upgrades separados para Blasting e Smoking?
-2. **Origem dos itens de entrada:** manter a entrada puxando **somente da mochila** (mais seguro e intuitivo: você coleta minérios e o upgrade funde e guarda) ou oferecer também um toggle opcional para puxar itens brutos da rede (risco de drenar estoques da base)?
-3. **Tamanho do lote de combustível puxado da rede:** puxar 1 unidade por vez conforme a queima acaba (mais econômico) ou até 8/16 unidades para reduzir consultas à rede?
+1. **Escopo de receitas:** começar apenas com **Remote Auto-Smelting** (fornalha universal) ou incluir no mesmo plano um seletor de modo (Smelting / Blasting / Smoking) ou upgrades separados para Blasting e Smoking? - R: Somente com Auto Smelting.
+2. **Origem dos itens de entrada:** manter a entrada puxando **somente da mochila** (mais seguro e intuitivo: você coleta minérios e o upgrade funde e guarda) ou oferecer também um toggle opcional para puxar itens brutos da rede (risco de drenar estoques da base)? - R: Somente da mochila.
+3. **Tamanho do lote de combustível puxado da rede:** puxar 1 unidade por vez conforme a queima acaba (mais econômico) ou até 8/16 unidades para reduzir consultas à rede? - R: Vamos filtrar o que vai ser puxado e qual a quantidade. Se nao houver nenhum filtro, 8 unidades por vez de qualquer burnable fuel, priorizando as variacoes de coal.

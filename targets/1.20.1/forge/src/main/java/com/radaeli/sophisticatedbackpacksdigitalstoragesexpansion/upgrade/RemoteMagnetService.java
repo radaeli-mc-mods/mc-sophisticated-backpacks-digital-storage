@@ -125,7 +125,7 @@ final class RemoteMagnetService {
         return DestinationItemFilter.local(wrapper.getFilterLogic(), offered) ? backpack.insertItem(offered.copy(), simulate) : offered;
     }
 
-    private static ServerPlayer interactingPlayer(Entity entity, Level level, BlockPos origin) {
+    static ServerPlayer interactingPlayer(Entity entity, Level level, BlockPos origin) {
         if (entity instanceof ServerPlayer player) {
             return validPlayer(player) ? player : null;
         }

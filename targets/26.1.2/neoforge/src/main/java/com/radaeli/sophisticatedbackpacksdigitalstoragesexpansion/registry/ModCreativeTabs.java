@@ -29,6 +29,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.REMOTE_ALCHEMY_UPGRADE.get());
                         output.accept(ModItems.REMOTE_PUMP_UPGRADE.get());
                         output.accept(ModItems.REMOTE_XP_PUMP_UPGRADE.get());
+                        output.accept(ModItems.REMOTE_AUTO_SMELTING_UPGRADE.get());
                         output.accept(ModItems.REMOTE_CRAFTING_UPGRADE.get());
                         for (var variant : com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.variant.BackpackVariant.values()) {
                             if (!variant.isAvailable()) continue;
