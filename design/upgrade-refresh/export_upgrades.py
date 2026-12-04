@@ -13,6 +13,11 @@ MOD_ID = "sophisticated_backpacks_digital_storages_expansion"
 BACKENDS = {"ae2": "ae2", "rs": "refinedstorage", "tss": "toms_storage", "scc": "scc", "integrateddynamics": "integrateddynamics"}
 
 
+def strip_key(backend):
+    """Strip file names abbreviate Integrated Dynamics to stay within Windows path limits."""
+    return "id" if backend == "integrateddynamics" else backend
+
+
 def model(texture):
     return {"parent": "minecraft:item/handheld", "textures": {"layer0": f"{MOD_ID}:item/{texture}"}}
 
@@ -71,7 +76,7 @@ def export(upgrade, assets, backends, shared=None, target="1.21.1"):
             strip = Image.new("RGBA", (16, 16 * len(seq)))
             for k, im in enumerate(seq):
                 strip.paste(im, (0, 16 * k))
-            texture(f"textures/link_animation/{item}/{previous_name}_to_{backend}.png", strip)
+            texture(f"textures/link_animation/{item}/{strip_key(previous_name)}_to_{strip_key(backend)}.png", strip)
     print(item, len(seq), "frames per strip")
 
 

@@ -16,6 +16,10 @@ UPGRADES = ["deposit", "restock", "pickup", "magnet", "refill", "feeding", "alch
 BACKENDS = ["ae2", "refinedstorage", "toms_storage", "scc", "integrateddynamics"]
 
 
+def strip_key(backend):
+    return "id" if backend == "integrateddynamics" else backend
+
+
 def raster(relative):
     path = PILOT / relative
     if not path.exists():
@@ -64,7 +68,7 @@ def verify(preview=None, target="1.21.1"):
             assert model["overrides"][-1]["predicate"] == {f"{MOD}:link_frame": 1}, item
         for destination in BACKENDS:
             for source, image in states.items():
-                strip = raster(f"textures/link_animation/{item}/{source}_to_{destination}.png")
+                strip = raster(f"textures/link_animation/{item}/{strip_key(source)}_to_{strip_key(destination)}.png")
                 assert strip.size == (16, 400), (item, source, destination)
                 assert strip.crop((0, 0, 16, 16)).tobytes() == image.tobytes(), (item, source, destination, "first frame")
                 assert strip.crop((0, 384, 16, 400)).tobytes() == states[destination].tobytes(), (item, source, destination, "last frame")
