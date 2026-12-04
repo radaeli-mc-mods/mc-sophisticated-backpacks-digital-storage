@@ -82,6 +82,7 @@ if (integratedSupported) {
     assert.equal(locale[`backend.${modId}.integrateddynamics${suffix}`], 'Integrated Dynamics');
   }
 }
+const stripKey = backend => backend === 'integrateddynamics' ? 'id' : backend;
 for (const upgrade of ['deposit','restock','pickup','magnet','refill','feeding','alchemy','pump','xp_pump','auto_smelting','crafting']) {
   const item = `remote_${upgrade}_upgrade`;
   assert(tag.values.includes(`${modId}:${item}`), `Missing upgrade tag: ${item}`);
@@ -95,7 +96,7 @@ for (const upgrade of ['deposit','restock','pickup','magnet','refill','feeding',
       if (minecraft !== '26.1.2') assert.equal(model.overrides[index].predicate[`${modId}:network`], index + 1);
       if (minecraft !== '26.1.2') assert.equal(model.overrides[index].model, `${modId}:item/${item}_linked_${backend}`);
       for (const previous of ['unlinked', ...backends]) {
-        const path = `assets/${modId}/textures/link_animation/${item}/${previous}_to_${backend}.png`;
+        const path = `assets/${modId}/textures/link_animation/${item}/${stripKey(previous)}_to_${stripKey(backend)}.png`;
         const strip = entries.get(path);
         assert(strip && strip.readUInt32BE(16) === 16 && strip.readUInt32BE(20) === 400, `Invalid 25-frame transition strip: ${path}`);
       }

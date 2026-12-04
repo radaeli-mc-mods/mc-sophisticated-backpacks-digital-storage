@@ -82,6 +82,11 @@ public final class LinkedUpgradeAppearance {
         return Math.round(frame);
     }
 
+    /** Strip file names abbreviate Integrated Dynamics to stay within Windows path limits. */
+    private static String stripKey(String backend) {
+        return backend.equals("integrateddynamics") ? "id" : backend;
+    }
+
     private static float cube(float value) {
         return value * value * value;
     }
@@ -109,7 +114,7 @@ public final class LinkedUpgradeAppearance {
             int frame = frameAt(stack);
             if (network == 0 || frame < 0 || !RenderSystem.isOnRenderThread()) return false;
             String from = EndpointBinding.linkedFrom(stack).filter(NETWORKS::contains).orElse("unlinked");
-            String strip = from + "_to_" + NETWORKS.get(network - 1);
+            String strip = stripKey(from) + "_to_" + stripKey(NETWORKS.get(network - 1));
             Optional<NativeImage> image = strip(strip);
             if (image.isEmpty()) return false;
 
