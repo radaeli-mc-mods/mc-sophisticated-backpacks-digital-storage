@@ -114,6 +114,27 @@ public final class TomsStorageAdapter implements StorageAdapter {
             return List.copyOf(items);
         }
 
+        /**
+         * Reads the terminal's own cache, refreshed by its server tick only when Tom's change tracker moves; asking
+         * for it marks the cache as wanted, as Tom's terminal menu does. Until the first refresh the cache is empty,
+         * so the scan-based snapshot is used once instead of showing an empty grid.
+         */
+        @Override
+        public List<com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.terminal.TerminalSyncTracker.Stock<TerminalKey>>
+                terminalStocks(ServerPlayer player) {
+            var cached = terminal.getStacks();
+            if (cached == null || cached.isEmpty()) return StorageTarget.super.terminalStocks(player);
+            var stocks = new ArrayList<com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.terminal
+                    .TerminalSyncTracker.Stock<TerminalKey>>(cached.size());
+            cached.forEach((key, value) -> {
+                if (value != null && value.getQuantity() > 0) {
+                    stocks.add(new com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.terminal.TerminalSyncTracker
+                            .Stock<>(new TomsKey(key), value.getQuantity()));
+                }
+            });
+            return stocks;
+        }
+
         @Override
         public int simulateExtract(ItemStack stack, int amount, ServerPlayer player) {
             // Tom's terminal API has no simulation; its live tracker is only an estimate.
@@ -133,6 +154,14 @@ public final class TomsStorageAdapter implements StorageAdapter {
                 case DOWN -> Direction.DOWN;
                 default -> terminal.getBlockState().getValue(AbstractStorageTerminalBlock.FACING);
             };
+        }
+    }
+
+    /** StoredItemStack compares item and components and caches its hash. */
+    private record TomsKey(StoredItemStack key) implements TerminalKey {
+        @Override
+        public ItemStack exemplar() {
+            return key.getStack().copyWithCount(1);
         }
     }
 }

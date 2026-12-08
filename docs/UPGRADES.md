@@ -4,7 +4,7 @@
 
 **Baseline de aceite — 2026-11-25 (P12):** o usuário informou validação em jogo nos três loaders e betas sem feedback negativo. Esse aceite substitui as anotações antigas de pendência geral de Integrated Dynamics, sem comprovar individualmente cada cenário das listas históricas. As correções desta auditoria têm evidência automatizada própria; não houve nova sessão manual de jogo nesta rodada. Veja o [relatório e a matriz de correções](relatorio-integrated-dynamics.md).
 
-Este documento consolida as decisões aprovadas e os critérios dos upgrades universais. Deposit, Restock, Pickup, Magnet, Refill, Feeding, Alchemy, Pump, XP Pump, Auto-Smelting e Crafting têm implementação nos três targets dos dois loaders. Consulte a arquitetura e cada plano individual para o estado da validação por função e backend.
+Este documento consolida as decisões aprovadas e os critérios dos upgrades universais. Deposit, Restock, Pickup, Magnet, Refill, Feeding, Alchemy, Pump, XP Pump, Auto-Smelting e Crafting têm implementação nos três targets dos dois loaders. O Remote Terminal está implementado somente no NeoForge 1.21.1. Consulte a arquitetura e cada plano individual para o estado da validação por função e backend.
 
 Forge 1.20.1 e NeoForge 1.21.1 preservam suas suítes e os onze upgrades em builds independentes. Forge produz JAR reobfuscado. NeoForge 26.1.2 concentra a nova matriz de redes reais. Comandos, evidências e limites ficam em [MULTILOADER.md](MULTILOADER.md) e no [porte 26.1.2](PORT_26_1_2.md).
 
@@ -27,6 +27,7 @@ Todos os IDs de itens e receitas usam o namespace `sophisticated_backpacks_digit
 | XP Pump | `remote_xp_pump_upgrade` | Sim | Sim | Incompatível com fluidos | [XP Pump](upgrades/XP_PUMP.md) |
 | Auto-Smelting | `remote_auto_smelting_upgrade` | Sim | Sim | Sim | [Auto-Smelting](upgrades/AUTO_SMELTING.md) |
 | Crafting | `remote_crafting_upgrade` | Sim | Sim | Sim | [Crafting](upgrades/CRAFTING.md) |
+| Remote Terminal | `remote_terminal_upgrade` | Sim | Sim | Sim | [Terminal](upgrades/TERMINAL.md) — somente NeoForge 1.21.1 por enquanto |
 
 “Sim” expressa o suporte planejado, não aprovação antecipada dos testes. Tom’s pode ser vinculado ao Pump e ao XP Pump, mas o item informa incompatibilidade e não executa a função.
 
@@ -90,7 +91,7 @@ Deposit e Restock têm direção fixa e não exibem prioridade: mochila → rede
 
 Usar o ciclo de vida de upgrades, componentes, filtros, controles e callbacks do Sophisticated. Um upgrade por função, incompatível com todas as versões básicas/avançadas nativas correspondentes. A validação precisa funcionar nas duas ordens de instalação; não bloquear funções diferentes, como Pickup e Magnet.
 
-Registrar item, `UpgradeType`, wrapper, container e aba; incluir o item na tag `sophisticatedbackpacks:upgrade`. Não introduzir um networking paralelo ao fluxo do Sophisticated. Exceção aprovada pelo usuário para 26.1.2: payload S2C somente do catálogo transitório de receitas de Crafting; consulta, ações e validação continuam no container nativo. Ver [contrato do catálogo](PORT_26_1_2.md#exceção-aprovada-para-o-catálogo-de-crafting).
+Registrar item, `UpgradeType`, wrapper, container e aba; incluir o item na tag `sophisticatedbackpacks:upgrade`. Não introduzir um networking paralelo ao fluxo do Sophisticated. Exceção aprovada pelo usuário para 26.1.2: payload S2C somente do catálogo transitório de receitas de Crafting; consulta, ações e validação continuam no container nativo. Ver [contrato do catálogo](PORT_26_1_2.md#exceção-aprovada-para-o-catálogo-de-crafting). Exceção aprovada em 2026-12-07 para o Remote Terminal: um payload S2C efêmero com a lista da rede e diffs da sessão da aba aberta; ações, configurações e validação continuam pelo canal nativo do container. Ver [Terminal](upgrades/TERMINAL.md#exceção-de-rede-p06).
 
 <a id="P07"></a>
 ### P07 — Recursos e receitas
