@@ -13,7 +13,8 @@
   ],
   "client": [
     "client.BackpackBakedModelMixin",
-    "client.BackpackItemOverrideListMixin"
+    "client.BackpackItemOverrideListMixin",
+    "client.StorageScreenTerminalShiftMixin"
   ],
   "injectors": {
     "defaultRequire": 1

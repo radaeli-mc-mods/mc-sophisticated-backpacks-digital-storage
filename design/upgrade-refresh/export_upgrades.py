@@ -10,6 +10,8 @@ from upgrade_visuals import UPGRADES, Upgrade
 
 MOD_ID = "sophisticated_backpacks_digital_storages_expansion"
 # Design key -> backend id stored in the link, in the order of the item's "network" property.
+# Upgrades not yet ported to every target; others are exported everywhere.
+TARGETS = {"terminal": {"1.21.1"}}
 BACKENDS = {"ae2": "ae2", "rs": "refinedstorage", "tss": "toms_storage", "scc": "scc", "integrateddynamics": "integrateddynamics"}
 
 
@@ -91,6 +93,8 @@ def main():
     backends = BACKENDS if args.target in ["1.21.1", "26.1.2"] else {k: v for k, v in BACKENDS.items() if k != "integrateddynamics"}
     shared = None if args.assets else ROOT / f"shared/src/main/resources/assets/{MOD_ID}"
     for name in UPGRADES:
+        if args.target not in TARGETS.get(name, {args.target}):
+            continue
         export(Upgrade(name), assets, backends, shared, args.target)
 
 

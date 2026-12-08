@@ -84,6 +84,28 @@ public final class SccStorageAdapter implements StorageAdapter {
             }
             return List.copyOf(result);
         }
+        /**
+         * SCC terminals read {@code NetworkView.stock}: swept at most once per game tick and re-sorted only when the
+         * stock version moves. Fluids, chemicals, souls and source entries are not items and are skipped.
+         */
+        @Override
+        public List<com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.terminal.TerminalSyncTracker.Stock<TerminalKey>>
+                terminalStocks(ServerPlayer player) {
+            var resolved = view(player, null);
+            if (resolved.isEmpty()) return List.of();
+            NetworkView network = resolved.get();
+            var entries = network.withoutGhosts(network.stock(network.level().getGameTime(), false).sorted());
+            var stocks = new ArrayList<com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.terminal
+                    .TerminalSyncTracker.Stock<TerminalKey>>(entries.size());
+            for (var entry : entries) {
+                if (entry.count() <= 0 || entry.item() == null || entry.isFluid() || entry.isChemical()
+                        || entry.isSoul() || entry.isSource()) continue;
+                stocks.add(new com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.terminal.TerminalSyncTracker
+                        .Stock<>(new SccKey(entry.item()), entry.count()));
+            }
+            return stocks;
+        }
+
         public int simulateInsert(ItemStack stack, ServerPlayer player) {
             return stack.getCount() - view(player, SccSecurity.Right.PUT)
                     .map(network -> SccNetwork.insert(network, stack.copy(), true)).orElse(stack).getCount();
@@ -115,6 +137,14 @@ public final class SccStorageAdapter implements StorageAdapter {
                     return SccNetwork.extract(network, stack.copy(), Math.min(limit, estimate.getCount()), false);
             }
             return network.extractExact(stack.copy(), limit, false);
+        }
+    }
+
+    /** SCC interns its stack keys; equality covers the item and the variant data. */
+    private record SccKey(de.scc.calculator.calc.StackKey key) implements TerminalKey {
+        @Override
+        public ItemStack exemplar() {
+            return key.stack(1).copyWithCount(1);
         }
     }
 }

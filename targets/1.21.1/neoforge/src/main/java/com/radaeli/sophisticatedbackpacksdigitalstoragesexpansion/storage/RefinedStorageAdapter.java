@@ -124,6 +124,21 @@ public final class RefinedStorageAdapter implements StorageAdapter {
             return List.copyOf(items);
         }
 
+        /** One pass over the root storage's tracked list, with its amounts; no per-identity lookups. */
+        @Override
+        public List<com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.terminal.TerminalSyncTracker.Stock<TerminalKey>>
+                terminalStocks(ServerPlayer player) {
+            var stocks = new ArrayList<com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.terminal
+                    .TerminalSyncTracker.Stock<TerminalKey>>();
+            storage().ifPresent(storage -> storage.getAll().forEach(value -> {
+                if (value.amount() > 0 && value.resource() instanceof ItemResource resource) {
+                    stocks.add(new com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.terminal.TerminalSyncTracker
+                            .Stock<>(new RsKey(resource), value.amount()));
+                }
+            }));
+            return stocks;
+        }
+
         @Override
         public int simulateExtract(ItemStack stack, int amount, ServerPlayer player) {
             long extracted = storage().map(storage -> storage.extract(ItemResource.ofItemStack(stack), amount,
@@ -141,6 +156,13 @@ public final class RefinedStorageAdapter implements StorageAdapter {
 
         private static Actor actor(ServerPlayer player) {
             return () -> player.getGameProfile().getName();
+        }
+    }
+
+    private record RsKey(ItemResource resource) implements TerminalKey {
+        @Override
+        public ItemStack exemplar() {
+            return resource.toItemStack(1);
         }
     }
 }

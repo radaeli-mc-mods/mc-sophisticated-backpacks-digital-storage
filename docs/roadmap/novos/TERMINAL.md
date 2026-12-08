@@ -1,6 +1,6 @@
 # Remote Terminal / Quick Grid — plano de implementação
 
-> **Tema:** [Novos Upgrades Exclusivos de Storage Digital](../NOVOS.md) · **Estado:** proposto (não implementado)
+> **Tema:** [Novos Upgrades Exclusivos de Storage Digital](../NOVOS.md) · **Estado:** promovido para plano oficial em [docs/upgrades/TERMINAL.md](../../upgrades/TERMINAL.md) em 2026-12-07 (implementado no NeoForge 1.21.1; a sincronização passou a seguir os terminais nativos: lista completa e diffs, busca no cliente).
 
 ## 1. Objetivo e comportamento
 

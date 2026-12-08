@@ -121,6 +121,24 @@ public final class Ae2StorageAdapter implements StorageAdapter {
             return List.copyOf(items);
         }
 
+        /** Same per-tick cached view the ME terminals diff against; no storage cell is re-scanned here. */
+        @Override
+        public List<com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.terminal.TerminalSyncTracker.Stock<TerminalKey>>
+                terminalStocks(ServerPlayer player) {
+            IGrid grid = accessPoint.getGrid();
+            if (!accessPoint.isActive() || grid == null || !grid.getEnergyService().isNetworkPowered()) return List.of();
+            KeyCounter cached = grid.getStorageService().getCachedInventory();
+            var stocks = new ArrayList<com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.terminal
+                    .TerminalSyncTracker.Stock<TerminalKey>>(cached.size());
+            for (var entry : cached) {
+                if (entry.getKey() instanceof AEItemKey itemKey && entry.getLongValue() > 0) {
+                    stocks.add(new com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.terminal.TerminalSyncTracker
+                            .Stock<>(new Ae2Key(itemKey), entry.getLongValue()));
+                }
+            }
+            return stocks;
+        }
+
         @Override
         public int simulateExtract(ItemStack stack, int amount, ServerPlayer player) {
             long extracted = storage().map(meStorage -> meStorage.extract(AEItemKey.of(stack), amount,
@@ -134,6 +152,13 @@ public final class Ae2StorageAdapter implements StorageAdapter {
                     Actionable.MODULATE, IActionSource.ofPlayer(player, (IActionHost) accessPoint))).orElse(0L);
             int count = ItemInsertion.acceptedCount(stack.copyWithCount(amount), extracted);
             return count == 0 ? ItemStack.EMPTY : stack.copyWithCount(count);
+        }
+    }
+
+    private record Ae2Key(AEItemKey key) implements TerminalKey {
+        @Override
+        public ItemStack exemplar() {
+            return key.toStack(1);
         }
     }
 }

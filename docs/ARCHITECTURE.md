@@ -97,6 +97,7 @@ Adaptadores devem devolver sobras válidas do mesmo item e componentes e não al
 | Alchemy | Definições nativas, condições, duração escalada por ticks e reserva persistida. | Lista extensível, aplicações reais, efeitos e interrupções/reinício. |
 | Pump | Mãos, seis handlers adjacentes e mundo; mochila equipada/na mão/colocada; roteamento parcial, mínimo de um balde, guard de capability em cache e recuperação de reserva mesmo desativado. | Regressão em jogo com AE2/RS, proteção/vaporização e interrupções. |
 | Crafting | Bancada nativa 3×3 com seletor de receitas, busca na mochila e na rede, preenchimento parcial e seleção do resultado nativo. | GUI, recipientes, persistência, multiplayer e redes reais. |
+| Remote Terminal (só NeoForge 1.21.1) | Painel expandido com busca, ordenação, grade rolável e ações de cursor/Shift+clique; lista completa e diffs por sessão. | Aparência em escalas de GUI, deslocamento, redes grandes, servidor dedicado e os cinco backends. |
 
 Os controles de prioridade Rede primeiro / Mochila primeiro usam o mesmo botão 16×16 da aba Magnet em Pickup, Magnet, Refill, Feeding, Alchemy, Pump e Crafting. Os toggles de interação do Pump usam os sprites 16×16 e os tooltips da aba Pump avançada do Sophisticated Core. Na aba Pump, a posição dos controles acompanha a altura do filtro nativo; o vínculo ocupa uma linha separada com 8 px de distância do botão de prioridade, e a aba usa o dimensionamento automático nativo (P02/P06). Seletores por slot ou condição continuam com o controle compacto próprio.
 
@@ -119,6 +120,18 @@ A configuração client-side `[crafting] manualControls` usa `AUTO`, `SHOW` e `H
 Nos três targets, o wrapper da bancada remota estende o callback nativo de `Refill crafting grid`: tenta primeiro as fontes locais do Sophisticated, incluindo armazenamento da mochila e inventário do jogador. Se faltar a unidade exata, resolve o contexto da aba aberta e extrai uma unidade compatível da rede vinculada. Nesse callback as fontes locais sempre têm prioridade, independentemente da prioridade configurada para buscar uma receita. A extração usa `UpgradeItemSources` e os guards/autorização dos adaptadores existentes; esse caminho só é executado no servidor com a bancada remota aberta e instalada no menu atual.
 
 Os handlers de transferência dos JARs AE2 JEI Integration 1.2.1 e Refined Storage JEI Integration 1.0.0 serviram de referência. O AE2 trata a disponibilidade remota e os slots faltantes no handler de crafting; o RS cria handlers próprios por menu de crafting grid e transfere a partir do repositório. O POC deste addon conecta a checagem do handler Sophisticated ao preenchimento remoto já existente. A ordem dos plugins JEI/Sophisticated interfere na substituição do handler; em 2026-11-12, o usuário confirmou em jogo o funcionamento das integrações implementadas. A validação multiplayer permanece aberta.
+
+### Remote Terminal (NeoForge 1.21.1)
+
+[Plano individual](upgrades/TERMINAL.md) · P01–P04, P06–P08, P10–P12
+
+A sincronização segue os terminais nativos auditados (AE2 `IncrementalUpdateHelper`, cache do terminal Tom's, listeners do RS2, estoque em cache do SCC). Com a aba aberta, o servidor envia a lista completa e depois apenas diffs a cada 10 ticks; busca e ordenação ficam no cliente. `TerminalSyncTracker` (em `common`) atribui seriais estáveis por identidade dentro da sessão; o stack só é enviado na primeira aparição do serial. Cada adaptador implementa `StorageTarget.terminalStocks`, lendo a estrutura que o backend já mantém: `getCachedInventory()` no AE2, `getAll()` no RS, `getStacks()` do terminal Tom's e `withoutGhosts(stock(...))` no SCC. Integrated Dynamics usa a listagem padrão.
+
+C2S usa o canal nativo do container (`LinkedStorageUpgradeContainer.handleSessionPacket`); o único S2C é `RemoteTerminalSyncPayload`, a exceção P06 registrada em [UPGRADES.md](UPGRADES.md#P06). Com a aba fechada, o custo por tick do jogador é uma consulta ao menu, sem acesso à rede (P11). Ações aceitam um clique por tick, resolvem a identidade pelo serial no servidor, usam as quantidades reais do adaptador sob `StorageTransferGuard` e devolvem sobras à rede ou à recuperação do jogador (P08/P10).
+
+No cliente, `RemoteTerminalUpgradeTab` substitui a aba pequena por um painel com a altura da GUI, preso à borda direita e alinhado ao topo. `TerminalLayout` calcula colunas (9 a 5), linhas, espaçamentos e o deslocamento mínimo da GUI para a esquerda. O mixin `StorageScreenTerminalShiftMixin` aplica esse deslocamento em `StorageScreenBase.init`, e `RemoteTerminalScreenShift` reconstrói a tela no frame seguinte quando ele muda. Abas cobertas pelo painel ficam invisíveis para cliques enquanto ele está aberto. `RemoteTerminalUpgradeContainer.onInit` remove o `openTabId` do Terminal ao abrir o menu, então a mochila sempre abre centralizada com o terminal fechado.
+
+Verificação em 2026-12-07: `:common:test` (11 testes do Terminal) e `build` do target 1.21.1 (102 testes JUnit, zero falhas) passaram e geraram o JAR 0.9.0. Não há regressões automatizadas específicas das ações do Terminal no target, nem validação visual ou em rede real (P12).
 
 ### Controles e aparência dos upgrades
 
