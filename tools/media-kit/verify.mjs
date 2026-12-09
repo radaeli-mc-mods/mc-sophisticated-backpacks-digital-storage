@@ -118,7 +118,7 @@ try {
     await page.evaluate(() => document.fonts.check("31px Minecraft")),
     "Minecraft font must load",
   );
-  for (const id of ["logo", "collection", "supplies", "utilities", "linking"]) {
+  for (const id of ["logo", "collection", "supplies", "utilities", "terminal", "linking"]) {
     const png = await fs.readFile(path.join(cache, id + ".png"));
     await page.setContent(
       `<style>body{margin:0}img{display:block;width:800px}</style><img src="data:image/png;base64,${png.toString("base64")}">`,
