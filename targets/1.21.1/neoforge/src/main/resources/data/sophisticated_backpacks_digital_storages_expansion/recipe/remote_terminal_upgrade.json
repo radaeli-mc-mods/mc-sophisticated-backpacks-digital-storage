@@ -14,13 +14,13 @@
       "item": "minecraft:end_rod"
     },
     "D": {
-      "item": "minecraft:diamond"
+      "item": "minecraft:netherite_ingot"
     },
     "R": {
       "item": "minecraft:comparator"
     },
     "N": {
-      "item": "minecraft:netherite_ingot"
+      "item": "sophisticatedbackpacks:upgrade_base"
     },
     "T": {
       "tag": "sophisticated_backpacks_digital_storages_expansion:remote_terminal_sources"
