@@ -251,6 +251,11 @@ def sharedResources = tasks.register('prepareSharedForgeResources', Sync) {
                 recipeFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(recipe)) + '\n'
             }
         }
+        // Remote Terminal source tag: Tom's Simple Storage 1.20 names its advanced wireless terminal `ts.adv_wireless_terminal`.
+        def terminalTag = new File(destinationDir, "data/${mod_id}/tags/items/remote_terminal_sources.json")
+        if (terminalTag.isFile()) {
+            terminalTag.text = terminalTag.text.replace('toms_storage:adv_wireless_terminal', 'toms_storage:ts.adv_wireless_terminal')
+        }
     }
 }
 sourceSets.main.resources.srcDir(sharedResources)
