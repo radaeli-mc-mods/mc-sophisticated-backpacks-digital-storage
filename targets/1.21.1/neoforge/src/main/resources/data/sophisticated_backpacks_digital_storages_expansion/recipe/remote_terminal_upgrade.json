@@ -2,22 +2,28 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "EDE",
-    "DUD",
-    "R R"
+    "EQE",
+    "DTD",
+    "RNR"
   ],
   "key": {
     "E": {
-      "item": "minecraft:ender_pearl"
+      "item": "minecraft:ender_eye"
+    },
+    "Q": {
+      "item": "minecraft:end_rod"
     },
     "D": {
       "item": "minecraft:diamond"
     },
-    "U": {
-      "item": "sophisticatedbackpacks:upgrade_base"
-    },
     "R": {
-      "item": "minecraft:redstone"
+      "item": "minecraft:comparator"
+    },
+    "N": {
+      "item": "minecraft:netherite_ingot"
+    },
+    "T": {
+      "tag": "sophisticated_backpacks_digital_storages_expansion:remote_terminal_sources"
     }
   },
   "result": {
