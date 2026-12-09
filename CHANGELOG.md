@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.10.0] - 2026-12-09
+
+### Added
+
+- Added the Remote Terminal Upgrade - Browse the linked network's items from the backpack and move them with configurable Shift+click.
+
 ## [0.9.0] - 2026-12-04
 
 ### Added
