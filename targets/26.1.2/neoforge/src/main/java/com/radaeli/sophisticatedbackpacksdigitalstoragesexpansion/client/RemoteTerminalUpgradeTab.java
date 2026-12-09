@@ -46,6 +46,19 @@ public final class RemoteTerminalUpgradeTab extends LinkedStorageUpgradeTab<Remo
         panel = addHideableChild(new RemoteTerminalPanel(new Position(x, y), layout, container, screen, this::onPanelResized));
     }
 
+    /**
+     * Sophisticated sizes the open tab from every child, including the title label, whose width is itself derived from
+     * the tab width. With the header nudged right that feedback adds the nudge on every refresh, so the tab would keep
+     * growing. The refresh therefore runs with the header at its native position.
+     */
+    @Override
+    protected void refreshOpenTabDimension() {
+        boolean nudged = headerNudged;
+        if (nudged) nudgeHeader(false);
+        super.refreshOpenTabDimension();
+        if (nudged) nudgeHeader(true);
+    }
+
     private void onPanelResized() {
         if (isOpen) refreshOpenTabDimension();
     }

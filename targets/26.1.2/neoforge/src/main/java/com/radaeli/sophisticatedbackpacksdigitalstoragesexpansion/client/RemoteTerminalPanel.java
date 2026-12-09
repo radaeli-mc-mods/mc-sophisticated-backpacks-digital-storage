@@ -165,7 +165,7 @@ final class RemoteTerminalPanel extends CompositeWidgetBase<WidgetBase> {
         }
         // The height follows the whole listing, not the search result, so the panel does not jump while typing.
         TerminalLayout.Layout sized = fullLayout.withEntries(showsListing() ? repository.size() : 0);
-        if (sized != layout) {
+        if (!sized.equals(layout)) {
             layout = sized;
             updateDimensions(layout.panelWidth() - TerminalLayout.BORDER, layout.panelHeight() - TerminalLayout.BORDER);
             onResize.run();
