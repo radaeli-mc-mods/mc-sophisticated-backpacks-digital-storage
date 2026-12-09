@@ -20,6 +20,8 @@ import org.slf4j.Logger;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage.StorageAdapterRegistry;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage.StorageConnection;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage.StorageOperation;
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage.StorageTarget;
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage.StorageTransferGuard;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage.TerminalKey;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.terminal.TerminalAction;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.terminal.TerminalSyncTracker;
@@ -51,6 +53,9 @@ public final class RemoteTerminalUpgradeContainer extends LinkedStorageUpgradeCo
     private int sentFlags = -1;
     private long lastClickTick = Long.MIN_VALUE;
     private boolean listingFailed;
+    // Insert connection reused by Shift + click moves within one game tick (P11).
+    private long shiftTick = Long.MIN_VALUE;
+    private Optional<StorageTarget> shiftTarget = Optional.empty();
 
     // Client session state.
     private final RemoteTerminalRepository repository = new RemoteTerminalRepository();
@@ -152,8 +157,53 @@ public final class RemoteTerminalUpgradeContainer extends LinkedStorageUpgradeCo
         refresh(context.get());
     }
 
+    /**
+     * Shift + click interception (P08/P10/P11), called from the quick-move mixin for a backpack storage slot
+     * ({@code fromBackpack}) or a player inventory slot. Returns -1 when the native routing must run; otherwise the
+     * quantity moved into the network (0 cancels the move). On the client it never predicts: it only cancels.
+     */
+    public int interceptShiftMove(ItemStack stack, boolean fromBackpack) {
+        if (stack.isEmpty() || !upgradeWrapper.isEnabled()) return -1;
+        RemoteTerminalSettings settings = upgradeWrapper.getSettings();
+        if (fromBackpack ? settings.backpackShift() != RemoteTerminalSettings.BackpackShift.NETWORK
+                : settings.inventoryShift() != RemoteTerminalSettings.InventoryShift.NETWORK) {
+            return -1;
+        }
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            return clientSession != 0 && isSynced() && canInsert() && !isDisabled() ? 0 : -1;
+        }
+        if (serverSession == 0) return -1;
+        long tick = serverPlayer.serverLevel().getGameTime();
+        if (tick != shiftTick) {
+            shiftTick = tick;
+            shiftTarget = Optional.empty();
+            Optional<UpgradeOperationContext> context = UpgradeOperationContext.fromCurrentMenu(serverPlayer, this);
+            if (context.isPresent()) {
+                shiftTarget = StorageAdapterRegistry.connect(serverPlayer, getEndpoint(), context.get().source(),
+                        StorageOperation.INSERT).target();
+            }
+        }
+        if (shiftTarget.isEmpty()) return -1;
+        int accepted;
+        try (StorageTransferGuard ignored = StorageTransferGuard.blockExternalInsertion(upgradeWrapper.getStorageWrapper())) {
+            ItemStack offer = stack.copy();
+            ItemStack remainder = shiftTarget.get().insert(offer, serverPlayer);
+            accepted = Math.max(0, offer.getCount() - (remainder.isEmpty() ? 0 : remainder.getCount()));
+        }
+        if (accepted == 0) {
+            serverPlayer.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                    "message.sophisticated_backpacks_digital_storages_expansion.terminal.network_full"), true);
+            return 0;
+        }
+        stack.shrink(accepted);
+        refreshIn = 1;
+        return accepted;
+    }
+
     private void endServerSession() {
         serverSession = 0;
+        shiftTarget = Optional.empty();
+        shiftTick = Long.MIN_VALUE;
         tracker.reset();
     }
 

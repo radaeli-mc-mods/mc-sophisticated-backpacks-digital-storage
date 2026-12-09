@@ -9,7 +9,8 @@
     "MagnetUpgradeWrapperAccessor",
     "ItemEntityPickupDelayAccessor",
     "BackpackFluidCapabilityMixin",
-    "AlchemyDefinitionsAccessor"
+    "AlchemyDefinitionsAccessor",
+    "StorageContainerQuickMoveMixin"
   ],
   "client": [
     "client.BackpackBakedModelMixin",

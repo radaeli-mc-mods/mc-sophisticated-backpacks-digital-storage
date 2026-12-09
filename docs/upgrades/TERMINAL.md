@@ -7,30 +7,33 @@
 Adicionar `remote_terminal_upgrade` (namespace `sophisticated_backpacks_digital_storages_expansion`): um terminal universal dentro da GUI da mochila para pesquisar, ver quantidades e transferir itens avulsos entre a rede vinculada e o jogador ou a mochila, sem um Wireless Terminal por mod de armazenamento.
 
 Decisões do usuário (2026-12-07):
-- **Painel expandido próprio, não a aba pequena padrão:** aberto, o terminal ocupa um painel preso à borda direita da GUI, alinhado ao topo da GUI e com a mesma altura. A altura cresce com as linhas da mochila; cada linha de armazenamento adiciona uma linha de grade. Posição, tamanho, espaçamentos e alinhamentos vêm de `TerminalLayout`, em `common`.
+- **Painel expandido próprio, não a aba pequena padrão:** aberto, o terminal ocupa um painel preso à borda direita da GUI e alinhado ao topo dela. A altura máxima é a da GUI e cresce com as linhas da mochila; cada linha de armazenamento adiciona uma linha de grade. Posição, tamanho, espaçamentos e alinhamentos vêm de `TerminalLayout`, em `common`.
 - **Deslocamento da mochila:** se faltar espaço à direita, a GUI da mochila é deslocada para a esquerda apenas o necessário, sem cobrir a coluna de upgrades. Se ainda faltar, a grade perde colunas (9 a 5).
 - **Fechado por padrão:** ao abrir a mochila, o terminal começa fechado mesmo que tenha sido a última aba aberta. A mochila abre centralizada; o jogador clica no botão da aba para abrir o painel.
+- **Altura conforme o conteúdo (2026-12-08):** o painel só ocupa as linhas que a lista da rede precisa, entre 3 linhas e a altura máxima. A conta usa o total da rede, não o resultado da busca, para o painel não mudar de tamanho durante a digitação. As abas abaixo do painel voltam a ficar acessíveis quando ele encolhe.
+- **Shift+clique configurável (2026-12-08):** além do destino da grade da rede, dois botões persistidos escolhem o destino do Shift+clique em stacks da mochila (inventário ou rede) e em itens do inventário (mochila ou rede). Substitui a decisão 3 da seção 8.
 - **Arquitetura semelhante aos terminais nativos:** lista completa ao abrir a aba, depois apenas diferenças; busca e ordenação no cliente. Isso substitui a proposta anterior de página filtrada no servidor (seção 4).
 
 Comportamento:
+- **Disposição:** cabeçalho nativo da aba; linha de busca com largura total; barra de ferramentas com ordenação e sentido à esquerda e o grupo de Shift+clique à direita; grade com barra de rolagem; rodapé com indicador de vínculo, nome da rede e contagem.
 - **Controles:**
-  - Busca por nome, `@mod` e `#tag`; todos os termos precisam corresponder.
+  - Busca por nome, `@mod` e `#tag`; todos os termos precisam corresponder. Dica *Buscar… @mod #tag* enquanto vazia; clique direito limpa; Enter e Esc devolvem o teclado à mochila. O texto é mantido enquanto a mesma tela estiver aberta, inclusive ao fechar e reabrir a aba.
   - Ordenação por quantidade, nome ou mod, com ícones nativos do Sophisticated.
   - Sentido crescente/decrescente; trocar o critério volta ao sentido padrão dele.
-  - Destino do Shift+clique: jogador ou mochila, com os ícones nativos de transferência.
-  - Ordenação, sentido e destino ficam no item; o texto da busca não é salvo.
+  - Grupo de Shift+clique, marcado por uma seta: rede → inventário/mochila; mochila → inventário/rede; inventário → mochila/rede. O rosto do botão mostra o destino com os ícones nativos de jogador e mochila; a rede é o próprio upgrade em escala reduzida, sem textura nova ([P07](../UPGRADES.md#P07)). O tooltip nomeia a origem e o destino.
+  - Ordenação, sentido e os três destinos ficam no item; o texto da busca não é salvo.
 - **Grade:**
   - Contagem compacta de até quatro caracteres (`1.2k`, `45k`, `1.4M`), arredondada para baixo e reduzida se não couber no slot.
   - Quantidade exata no tooltip.
   - Barra de rolagem com o sprite do inventário criativo; roda do mouse rola uma linha (Shift: uma página) e o polegar pode ser arrastado.
-- **Rodapé:** estado do vínculo e número de tipos listados (ou `N de M` com busca).
+- **Rodapé:** ponto de status (verde conectado, âmbar conectando ou somente depósito, vermelho offline/desativado, cinza sem vínculo), nome da rede truncado com tooltip de dimensão e coordenadas, e o número de tipos listados (ou `N de M` com busca).
 - **Interações:**
   - Clique esquerdo: retira até uma stack para o cursor.
   - Clique direito: retira meia stack (arredondada para cima).
-  - Shift + clique: envia até uma stack ao destino configurado.
+  - Shift + clique: envia até uma stack ao destino configurado. O tooltip do item lembra os cliques e o destino atual.
   - Clique com item no cursor: deposita a stack; clique direito deposita uma unidade.
-  - Shift + clique no inventário mantém o comportamento nativo da mochila (decisão 3).
-- **Mensagens na grade:** sem vínculo, conectando, desativado, offline/fora de alcance, somente depósito, rede vazia e busca sem resultado.
+  - Shift + clique em slot da mochila ou do inventário do jogador: com a aba aberta e o destino **Rede**, envia o stack à rede; a sobra (rede cheia) fica no slot. Sem sessão, sem conexão ou sem permissão `INSERT`, vale o roteamento nativo, e a seta do grupo fica âmbar com o motivo no tooltip. Com a aba fechada ou destinos padrão, nada muda.
+- **Mensagens na grade:** sem vínculo, conectando, desativado, offline/fora de alcance, somente depósito, rede vazia e busca sem resultado, centralizadas em uma área rebaixada no lugar dos slots.
 
 ## 2. Premissas aplicáveis
 
@@ -78,9 +81,11 @@ Comportamento:
 - **Cliente:**
   - `RemoteTerminalRepository` guarda as entradas da sessão por serial, com nome, mod e tags em cache. A vista só é recalculada quando muda a revisão, a busca ou as configurações.
   - `RemoteTerminalUpgradeTab` cria o painel a partir do layout e, ao abrir, move-se para o topo da GUI. Oculta para cliques as abas que ficam sob o painel, pede o deslocamento e abre a sessão.
-  - `RemoteTerminalPanel` desenha e trata a grade, a busca e os botões. O foco da busca impede que teclas fechem a mochila; Esc sai da busca.
+  - `RemoteTerminalPanel` desenha e trata a grade, a busca e os botões (`TerminalDirectionButton`, `TerminalShiftButton`). Redimensiona-se pelo total da lista com `Layout.withEntries` e chama `refreshOpenTabDimension` da aba.
+  - **Foco da busca:** o painel fica dentro da aba, então o clique sobe pelo controle de abas e o `ContainerEventHandler` vanilla foca o controle, desfocando a busca no mesmo clique (causa do bug de foco). O painel só pede o foco (`TerminalSearchFocus`) e o mixin cliente aplica `screen.setFocused(search)` no retorno de `StorageScreenBase.mouseClicked`, como o `SearchBox` nativo: teclas vão direto à caixa, a tecla de inventário não fecha a tela e Esc/clique fora tiram o foco.
   - O mixin `StorageScreenTerminalShiftMixin` aplica o deslocamento em `StorageScreenBase.init` depois do `AbstractContainerScreen.init`. A troca de deslocamento reconstrói a tela no próximo frame (`RemoteTerminalScreenShift`).
   - Uma tela nova sempre começa centralizada.
+- **Shift+clique para a rede (servidor):** `StorageContainerQuickMoveMixin` intercepta o método privado `StorageContainerMenuBase.mergeSlotStack` para slots da mochila e do jogador quando a aba aberta é o Terminal. `RemoteTerminalUpgradeContainer.interceptShiftMove` decide: `-1` mantém o nativo; no cliente cancela sem prever; no servidor, com sessão e alvo `INSERT`, insere sob `StorageTransferGuard`, reduz o stack pelo aceito ([P08](../UPGRADES.md#P08), [P10](../UPGRADES.md#P10)) e agenda o diff. A conexão `INSERT` é reutilizada dentro do mesmo tick ([P11](../UPGRADES.md#P11)), então o Shift+duplo-clique conecta uma vez. Rede cheia devolve `false`, encerrando o laço de repetição do vanilla.
 - **Estado inicial fechado:** `onInit` remove o `openTabId` do Terminal quando o menu está sendo aberto (não quando os containers são recriados dentro do mesmo menu).
 
 ### Exceção de rede ([P06](../UPGRADES.md#P06))
@@ -116,13 +121,14 @@ Alcance, energia e permissões seguem [P03](../UPGRADES.md#P03): o terminal não
 - [x] Ícone original 16×16 e variantes/animações geradas para o 1.21.1.
 - [ ] Regressões automatizadas no target: cliques e meia stack, Shift+clique por destino, somente inserção/extração, rede cheia, proteção contra ciclo, pacote de sessão encerrada ou forjado.
 - [ ] Porte para Forge 1.20.1 e NeoForge 26.1.2.
-- [ ] **Validação manual em jogo ([P12](../UPGRADES.md#P12)):** aparência e alinhamento do painel em várias escalas de GUI e tamanhos de mochila, deslocamento e redução de colunas, estado fechado ao reabrir, redes grandes (centenas de tipos), servidor dedicado e os cinco backends.
+- [x] Polimento de UI (2026-12-08): busca em linha própria com dica, barra de ferramentas, rodapé com status, altura conforme o conteúdo, correção do foco da busca e Shift+clique configurável para mochila e inventário. `:common:test` e compilação do 1.21.1 aprovados; sem validação em jogo.
+- [ ] **Validação manual em jogo ([P12](../UPGRADES.md#P12)):** aparência e alinhamento do painel em várias escalas de GUI e tamanhos de mochila, deslocamento e redução de colunas, altura com rede vazia/pequena/grande, foco e digitação na busca (inclusive a tecla de inventário e JEI), os três destinos de Shift+clique (incluindo rede cheia, sem `INSERT` e Shift+duplo-clique), estado fechado ao reabrir, redes grandes (centenas de tipos), servidor dedicado e os cinco backends.
 
 ## 8. Decisões tomadas sobre as questões em aberto
 
 1. **Acesso sem fio:** [P03](../UPGRADES.md#P03) estrita; apenas o alcance nativo.
 2. **Tamanho:** painel expandido com a altura da GUI, conforme pedido do usuário.
-3. **Shift+clique no inventário:** mantém o comportamento nativo da mochila; o depósito é feito clicando na grade com o item no cursor. Interceptar o Shift+clique exigiria alterar o `quickMoveStack` do menu Sophisticated.
+3. **Shift+clique no inventário e na mochila:** ~~mantém o comportamento nativo~~ — revisto pelo usuário em 2026-12-08: configurável por dois botões persistidos (mochila → inventário/rede; inventário → mochila/rede), padrão nativo. Implementado com Mixin em `mergeSlotStack` (seção 4). Sem `INSERT`, vale o caminho nativo inteiro; rede cheia deixa a sobra no slot.
 4. **Busca sincronizada com JEI/EMI:** fora desta entrega.
 
 [Critérios comuns](../UPGRADES.md#P12) · [Voltar ao catálogo](../UPGRADES.md)

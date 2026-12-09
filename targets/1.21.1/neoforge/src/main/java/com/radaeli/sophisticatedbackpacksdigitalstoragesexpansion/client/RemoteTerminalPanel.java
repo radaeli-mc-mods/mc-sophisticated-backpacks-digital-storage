@@ -28,6 +28,7 @@ import net.p3pp3rf1y.sophisticatedcore.client.gui.utils.Position;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.utils.UV;
 
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage.StorageConnection;
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage.StorageText;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.terminal.CompactAmount;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.terminal.TerminalAction;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.terminal.TerminalLayout;
@@ -35,12 +36,17 @@ import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.terminal.Termi
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.terminal.TerminalViewPlanner;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteTerminalRepository;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteTerminalSettings;
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteTerminalSettings.BackpackShift;
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteTerminalSettings.Destination;
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteTerminalSettings.InventoryShift;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteTerminalUpgradeContainer;
 
 /**
- * Content of the expanded Remote Terminal tab: search and view controls, the item grid with its scrollbar, and a
- * footer with the link and the number of listed types. All geometry comes from {@link TerminalLayout}; the widget
- * itself covers the panel minus Sophisticated's right/bottom tab border.
+ * Content of the expanded Remote Terminal tab, laid out by {@link TerminalLayout}: a full-width search row, a toolbar
+ * with the view controls on the left and the Shift + click routing on the right, the item grid with its scrollbar and
+ * a footer with the link status, network name and number of listed types. The panel only grows to the rows the
+ * network listing needs (bounded by the storage GUI height); the widget covers the panel minus Sophisticated's
+ * right/bottom tab border.
  */
 final class RemoteTerminalPanel extends CompositeWidgetBase<WidgetBase> {
     private static final String TEXT = RemoteTerminalUpgradeTab.TEXT;
@@ -48,25 +54,29 @@ final class RemoteTerminalPanel extends CompositeWidgetBase<WidgetBase> {
     private static final ResourceLocation SCROLLER_DISABLED =
             ResourceLocation.withDefaultNamespace("container/creative_inventory/scroller_disabled");
     private static final int THUMB_HEIGHT = 15;
-    private static final int LABEL = 0x404040;
     private static final int MUTED = 0x707070;
+    private static final int HINT = 0xFF8B8B8B;
+    private static final int WARNING = 0xFFC88A1E;
+    private static final int DOT_ONLINE = 0xFF4FAE3F;
+    private static final int DOT_PENDING = 0xFFD9A227;
+    private static final int DOT_OFFLINE = 0xFFC8433A;
+    private static final int DOT_NONE = 0xFF8B8B8B;
+    private static final int DOT_OUTLINE = 0xFF373737;
+    /** 7 x 7 outline arrow that labels the Shift + click group, drawn row by row ('#' = pixel). */
+    private static final String[] SHIFT_GLYPH = {"...#...", "..#.#..", ".#...#.", "###.###", "..#.#..", "..#.#..", "..###.."};
 
     private static final ButtonDefinition.Toggle<TerminalViewPlanner.Sort> SORT = ButtonDefinitions.createSmallToggleButtonDefinition(Map.of(
             TerminalViewPlanner.Sort.AMOUNT, GuiHelper.getButtonStateData(new UV(36, 144), TEXT + "sort.amount", Dimension.SQUARE_12),
             TerminalViewPlanner.Sort.NAME, GuiHelper.getButtonStateData(new UV(24, 144), TEXT + "sort.name", Dimension.SQUARE_12),
             TerminalViewPlanner.Sort.MOD, GuiHelper.getButtonStateData(new UV(0, 156), TEXT + "sort.mod", Dimension.SQUARE_12)));
-    private static final ButtonDefinition.Toggle<RemoteTerminalSettings.Destination> DESTINATION =
-            ButtonDefinitions.createSmallToggleButtonDefinition(Map.of(
-                    RemoteTerminalSettings.Destination.PLAYER,
-                    GuiHelper.getButtonStateData(new UV(12, 156), TEXT + "destination.player", Dimension.SQUARE_12),
-                    RemoteTerminalSettings.Destination.BACKPACK,
-                    GuiHelper.getButtonStateData(new UV(0, 144), TEXT + "destination.backpack", Dimension.SQUARE_12)));
 
     private final StorageScreenBase<?> screen;
     private final RemoteTerminalUpgradeContainer container;
-    private final TerminalLayout.Layout layout;
+    /** Geometry with every row that fits in the GUI; {@link #layout} is this sized to the current listing. */
+    private final TerminalLayout.Layout fullLayout;
+    private final Runnable onResize;
     private final TextBox search;
-    private final WidgetBase connection;
+    private TerminalLayout.Layout layout;
     private TerminalQuery query = TerminalQuery.ALL;
     private List<RemoteTerminalRepository.Entry> view = List.of();
     private int viewRevision = -1;
@@ -75,51 +85,91 @@ final class RemoteTerminalPanel extends CompositeWidgetBase<WidgetBase> {
     private int scrollRow;
     private boolean draggingThumb;
 
-    RemoteTerminalPanel(Position position, TerminalLayout.Layout layout, RemoteTerminalUpgradeContainer container,
-            StorageScreenBase<?> screen) {
-        super(position, new Dimension(layout.panelWidth() - TerminalLayout.BORDER, layout.panelHeight() - TerminalLayout.BORDER));
+    RemoteTerminalPanel(Position position, TerminalLayout.Layout fullLayout, RemoteTerminalUpgradeContainer container,
+            StorageScreenBase<?> screen, Runnable onResize) {
+        super(position, new Dimension(fullLayout.panelWidth() - TerminalLayout.BORDER,
+                fullLayout.withEntries(0).panelHeight() - TerminalLayout.BORDER));
         this.screen = screen;
         this.container = container;
-        this.layout = layout;
-        search = new TextBox(new Position(x + layout.searchX(), y + layout.controlsY()),
-                new Dimension(layout.searchWidth(), TerminalLayout.CONTROL_HEIGHT));
+        this.fullLayout = fullLayout;
+        this.onResize = onResize;
+        layout = fullLayout.withEntries(0);
+
+        search = new TextBox(new Position(x + layout.searchX(), y + layout.searchY()),
+                new Dimension(layout.searchWidth(), TerminalLayout.CONTROL_HEIGHT)) {
+            @Override
+            protected void onEnterPressed() {
+                // Enter confirms the query: the text stays, the keyboard goes back to the backpack.
+                focusSearch(false);
+            }
+        };
         search.setBordered(true);
         search.setMaxLength(64);
+        String remembered = TerminalSearchFocus.query(screen);
+        if (!remembered.isEmpty()) {
+            search.setValueWithoutNotification(remembered);
+            query = TerminalQuery.parse(remembered);
+        }
         search.setResponder(value -> {
             query = TerminalQuery.parse(value);
             scrollRow = 0;
             viewDirty = true;
+            TerminalSearchFocus.rememberQuery(screen, value);
         });
         addChild(search);
-        addChild(new ToggleButton<>(new Position(x + layout.buttonX(0), y + layout.controlsY()), SORT,
-                button -> cycleSort(button == 1), () -> container.getSettings().sort()));
-        addChild(new TerminalDirectionButton(new Position(x + layout.buttonX(1), y + layout.controlsY()),
-                button -> container.setSettings(container.getSettings().withDescending(!container.getSettings().descending())),
-                () -> container.getSettings().descending()));
-        addChild(new ToggleButton<>(new Position(x + layout.buttonX(2), y + layout.controlsY()), DESTINATION,
-                button -> container.setSettings(container.getSettings().withDestination(container.getSettings().destination().next())),
-                () -> container.getSettings().destination()));
-        connection = LinkedStorageUpgradeTab.connectionLabel(new Position(x + TerminalLayout.PAD, y + layout.footerY()),
-                container::getEndpoint);
-        addChild(connection);
+
+        int toolbarY = y + layout.toolbarY();
+        addChild(new ToggleButton<>(new Position(x + layout.viewButtonX(0), toolbarY), SORT,
+                button -> cycleSort(button == 1), () -> settings().sort()));
+        addChild(new TerminalDirectionButton(new Position(x + layout.viewButtonX(1), toolbarY),
+                button -> update(settings().withDescending(!settings().descending())), () -> settings().descending()));
+
+        addChild(new TerminalShiftButton(new Position(x + layout.shiftButtonX(0), toolbarY), "network",
+                () -> settings().destination() == Destination.PLAYER ? TerminalShiftButton.Target.PLAYER : TerminalShiftButton.Target.BACKPACK,
+                container::getUpgradeStack, button -> update(settings().withDestination(settings().destination().next()))));
+        addChild(new TerminalShiftButton(new Position(x + layout.shiftButtonX(1), toolbarY), "backpack",
+                () -> settings().backpackShift() == BackpackShift.NETWORK ? TerminalShiftButton.Target.NETWORK : TerminalShiftButton.Target.PLAYER,
+                container::getUpgradeStack, button -> update(settings().withBackpackShift(settings().backpackShift().next()))));
+        addChild(new TerminalShiftButton(new Position(x + layout.shiftButtonX(2), toolbarY), "inventory",
+                () -> settings().inventoryShift() == InventoryShift.NETWORK ? TerminalShiftButton.Target.NETWORK : TerminalShiftButton.Target.BACKPACK,
+                container::getUpgradeStack, button -> update(settings().withInventoryShift(settings().inventoryShift().next()))));
+    }
+
+    private RemoteTerminalSettings settings() {
+        return container.getSettings();
+    }
+
+    private void update(RemoteTerminalSettings settings) {
+        container.setSettings(settings);
     }
 
     private void cycleSort(boolean backwards) {
-        TerminalViewPlanner.Sort current = container.getSettings().sort();
-        TerminalViewPlanner.Sort next = backwards ? current.next().next() : current.next();
-        container.setSettings(container.getSettings().withSort(next));
+        TerminalViewPlanner.Sort current = settings().sort();
+        update(settings().withSort(backwards ? current.next().next() : current.next()));
     }
 
-    // ----- view -----
+    // ----- view and size -----
+
+    private boolean showsListing() {
+        return container.isSynced() && container.canExtract() && !container.isDisabled();
+    }
 
     private void refreshView() {
         RemoteTerminalRepository repository = container.getRepository();
-        RemoteTerminalSettings settings = container.getSettings();
-        if (!viewDirty && viewRevision == repository.revision() && settings.equals(viewSettings)) return;
-        view = repository.view(query, settings.sort(), settings.descending());
-        viewRevision = repository.revision();
-        viewSettings = settings;
-        viewDirty = false;
+        RemoteTerminalSettings settings = settings();
+        if (viewDirty || viewRevision != repository.revision() || !settings.equals(viewSettings)) {
+            view = repository.view(query, settings.sort(), settings.descending());
+            viewRevision = repository.revision();
+            viewSettings = settings;
+            viewDirty = false;
+        }
+        // The height follows the whole listing, not the search result, so the panel does not jump while typing.
+        TerminalLayout.Layout sized = fullLayout.withEntries(showsListing() ? repository.size() : 0);
+        if (sized != layout) {
+            layout = sized;
+            updateDimensions(layout.panelWidth() - TerminalLayout.BORDER, layout.panelHeight() - TerminalLayout.BORDER);
+            onResize.run();
+        }
         scrollRow = TerminalLayout.clampScrollRow(scrollRow, view.size(), layout.columns(), layout.rows());
     }
 
@@ -133,6 +183,10 @@ final class RemoteTerminalPanel extends CompositeWidgetBase<WidgetBase> {
 
     private int trackLeft() {
         return x + layout.scrollbarX();
+    }
+
+    private int footerTop() {
+        return y + layout.footerY();
     }
 
     /** Index into {@link #view} under the pointer, or -1 outside the grid; may be past the end on empty slots. */
@@ -149,20 +203,44 @@ final class RemoteTerminalPanel extends CompositeWidgetBase<WidgetBase> {
                 && mouseY >= gridTop() && mouseY < gridTop() + layout.gridHeight();
     }
 
+    private boolean overShiftGlyph(double mouseX, double mouseY) {
+        int left = x + layout.shiftGlyphX();
+        int top = y + layout.toolbarY();
+        return mouseX >= left && mouseX < left + TerminalLayout.SHIFT_GLYPH && mouseY >= top && mouseY < top + TerminalLayout.CONTROL_HEIGHT;
+    }
+
+    private boolean overFooterLink(double mouseX, double mouseY) {
+        return mouseX >= x + TerminalLayout.PAD && mouseX < x + TerminalLayout.PAD + footerLinkWidth()
+                && mouseY >= footerTop() - 1 && mouseY < footerTop() + TerminalLayout.FOOTER_HEIGHT + 1;
+    }
+
     private int maxScrollRow() {
         return TerminalLayout.maxScrollRow(view.size(), layout.columns(), layout.rows());
+    }
+
+    /** True when Shift + click on the backpack or inventory is set to the network but the network cannot take items. */
+    private boolean shiftFallsBack() {
+        RemoteTerminalSettings settings = settings();
+        boolean wantsNetwork = settings.backpackShift() == BackpackShift.NETWORK || settings.inventoryShift() == InventoryShift.NETWORK;
+        return wantsNetwork && container.getEndpoint().isPresent() && container.isSynced()
+                && (container.isDisabled() || !container.canInsert());
     }
 
     // ----- rendering -----
 
     @Override
     protected void renderBg(GuiGraphics graphics, Minecraft minecraft, int mouseX, int mouseY) {
-        GuiHelper.renderSlotsBackground(graphics, gridLeft(), gridTop(), layout.columns(), layout.rows());
-        int left = trackLeft();
-        int top = gridTop();
-        int right = left + TerminalLayout.SCROLLBAR_WIDTH;
-        int bottom = top + layout.gridHeight();
-        // Inset track drawn like a vanilla slot: dark top-left edge, light bottom-right edge.
+        refreshView();
+        if (gridMessage() != null) {
+            renderInset(graphics, gridLeft(), gridTop(), gridLeft() + layout.gridWidth(), gridTop() + layout.gridHeight());
+        } else {
+            GuiHelper.renderSlotsBackground(graphics, gridLeft(), gridTop(), layout.columns(), layout.rows());
+        }
+        renderInset(graphics, trackLeft(), gridTop(), trackLeft() + TerminalLayout.SCROLLBAR_WIDTH, gridTop() + layout.gridHeight());
+    }
+
+    /** Recessed area drawn like a vanilla slot: dark top-left edge, light bottom-right edge. */
+    private static void renderInset(GuiGraphics graphics, int left, int top, int right, int bottom) {
         graphics.fill(left, top, right, bottom, 0xFF8B8B8B);
         graphics.fill(left, top, right - 1, top + 1, 0xFF373737);
         graphics.fill(left, top, left + 1, bottom - 1, 0xFF373737);
@@ -172,9 +250,10 @@ final class RemoteTerminalPanel extends CompositeWidgetBase<WidgetBase> {
 
     @Override
     protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-        refreshView();
         if (draggingThumb && !minecraft.mouseHandler.isLeftPressed()) draggingThumb = false;
         super.renderWidget(graphics, mouseX, mouseY, partialTicks);
+        renderSearchHint(graphics);
+        renderShiftGlyph(graphics);
         renderScrollbar(graphics);
         Component message = gridMessage();
         if (message != null) {
@@ -182,7 +261,32 @@ final class RemoteTerminalPanel extends CompositeWidgetBase<WidgetBase> {
         } else {
             renderItems(graphics, mouseX, mouseY);
         }
-        renderFooterCount(graphics);
+        renderFooter(graphics);
+    }
+
+    private void renderSearchHint(GuiGraphics graphics) {
+        if (search.isFocused() || !search.getValue().isEmpty()) return;
+        Component hint = Component.translatable(TEXT + "search_hint");
+        int width = layout.searchWidth() - 8;
+        PoseStack pose = graphics.pose();
+        pose.pushPose();
+        // The text box draws at z 100; the hint goes just above it.
+        pose.translate(0, 0, 101);
+        graphics.drawString(font, font.plainSubstrByWidth(hint.getString(), width), x + layout.searchX() + 4,
+                y + layout.searchY() + 2, HINT, false);
+        pose.popPose();
+    }
+
+    private void renderShiftGlyph(GuiGraphics graphics) {
+        int color = shiftFallsBack() ? WARNING : 0xFF000000 | MUTED;
+        int left = x + layout.shiftGlyphX();
+        int top = y + layout.toolbarY() + (TerminalLayout.CONTROL_HEIGHT - SHIFT_GLYPH.length) / 2;
+        for (int row = 0; row < SHIFT_GLYPH.length; row++) {
+            String line = SHIFT_GLYPH[row];
+            for (int column = 0; column < line.length(); column++) {
+                if (line.charAt(column) == '#') graphics.fill(left + column, top + row, left + column + 1, top + row + 1, color);
+            }
+        }
     }
 
     private void renderItems(GuiGraphics graphics, int mouseX, int mouseY) {
@@ -240,34 +344,100 @@ final class RemoteTerminalPanel extends CompositeWidgetBase<WidgetBase> {
         int width = layout.gridWidth() - 12;
         List<FormattedCharSequence> lines = font.split(message, width);
         int lineHeight = font.lineHeight + 1;
-        int top = gridTop() + (layout.gridHeight() - lines.size() * lineHeight) / 2;
-        // A soft veil keeps the text readable over the slot texture without hiding the grid's shape.
-        graphics.fill(gridLeft() + 1, gridTop() + 1, gridLeft() + layout.gridWidth() - 1, gridTop() + layout.gridHeight() - 1, 0x66C6C6C6);
+        int top = gridTop() + (layout.gridHeight() - lines.size() * lineHeight + 1) / 2;
         for (FormattedCharSequence line : lines) {
-            graphics.drawString(font, line, gridLeft() + (layout.gridWidth() - font.width(line)) / 2, top, LABEL, false);
+            graphics.drawString(font, line, gridLeft() + (layout.gridWidth() - font.width(line)) / 2, top, 0xFFFFFF, true);
             top += lineHeight;
         }
     }
 
-    private void renderFooterCount(GuiGraphics graphics) {
-        if (!container.isSynced() || !container.canExtract()) return;
-        String count = CompactAmount.exact(view.size());
-        Component text = query.isEmpty() ? Component.translatable(TEXT + "types", count)
-                : Component.translatable(TEXT + "matches", count, CompactAmount.exact(container.getRepository().size()));
-        int right = x + layout.panelWidth() - TerminalLayout.PAD;
-        graphics.drawString(font, text, right - font.width(text), y + layout.footerY(), MUTED, false);
+    // ----- footer -----
+
+    private int statusColor() {
+        if (container.getEndpoint().isEmpty()) return DOT_NONE;
+        if (!container.isSynced()) return DOT_PENDING;
+        if (container.isDisabled() || !container.canExtract() && !container.canInsert()) return DOT_OFFLINE;
+        return container.canExtract() ? DOT_ONLINE : DOT_PENDING;
     }
+
+    private Component linkName() {
+        return container.getEndpoint().map(StorageText::summary)
+                .orElseGet(() -> Component.translatable("gui.sophisticated_backpacks_digital_storages_expansion.not_linked"));
+    }
+
+    private Component countText() {
+        if (!showsListing()) return Component.empty();
+        String count = CompactAmount.exact(view.size());
+        return query.isEmpty() ? Component.translatable(TEXT + "types", count)
+                : Component.translatable(TEXT + "matches", count, CompactAmount.exact(container.getRepository().size()));
+    }
+
+    /** Room left of the type count for the status dot and the network name. */
+    private int footerLinkWidth() {
+        int count = font.width(countText());
+        return layout.contentRight() - TerminalLayout.PAD - (count > 0 ? count + 6 : 0);
+    }
+
+    private void renderFooter(GuiGraphics graphics) {
+        int top = footerTop();
+        int dotLeft = x + TerminalLayout.PAD;
+        int dotTop = top + 1;
+        int size = TerminalLayout.STATUS_DOT;
+        // A 5 px dot with clipped corners and a dark rim reads as a small lamp at any GUI scale.
+        graphics.fill(dotLeft + 1, dotTop, dotLeft + size - 1, dotTop + size, DOT_OUTLINE);
+        graphics.fill(dotLeft, dotTop + 1, dotLeft + size, dotTop + size - 1, DOT_OUTLINE);
+        graphics.fill(dotLeft + 1, dotTop + 1, dotLeft + size - 1, dotTop + size - 1, statusColor());
+
+        int nameLeft = dotLeft + size + TerminalLayout.STATUS_DOT_GAP;
+        int nameWidth = footerLinkWidth() - size - TerminalLayout.STATUS_DOT_GAP;
+        String name = linkName().getString();
+        if (font.width(name) > nameWidth) name = font.plainSubstrByWidth(name, nameWidth - font.width("…")) + "…";
+        graphics.drawString(font, name, nameLeft, top, MUTED, false);
+
+        Component count = countText();
+        graphics.drawString(font, count, x + layout.contentRight() - font.width(count), top, MUTED, false);
+    }
+
+    // ----- tooltips -----
 
     @Override
     public void renderTooltip(Screen screen, GuiGraphics graphics, int mouseX, int mouseY) {
         super.renderTooltip(screen, graphics, mouseX, mouseY);
-        if (!visible || !isMouseOver(mouseX, mouseY) || gridMessage() != null) return;
+        if (!visible || !isMouseOver(mouseX, mouseY)) return;
+        if (overFooterLink(mouseX, mouseY)) {
+            renderLinkTooltip(graphics, mouseX, mouseY);
+        } else if (overShiftGlyph(mouseX, mouseY)) {
+            List<Component> lines = new ArrayList<>();
+            lines.add(Component.translatable(TEXT + "shift.group"));
+            if (shiftFallsBack()) lines.add(Component.translatable(TEXT + "shift.fallback").withStyle(ChatFormatting.GOLD));
+            graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
+        } else if (gridMessage() == null) {
+            renderItemTooltip(graphics, mouseX, mouseY);
+        }
+    }
+
+    private void renderLinkTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+        List<Component> lines = new ArrayList<>();
+        lines.add(container.getEndpoint()
+                .map(value -> StorageText.endpoint("gui.sophisticated_backpacks_digital_storages_expansion.endpoint", value))
+                .orElseGet(() -> Component.translatable("item.sophisticated_backpacks_digital_storages_expansion.linked_upgrade.hint")));
+        Component message = container.getEndpoint().isPresent() ? gridMessage() : null;
+        if (message != null && showsListing()) message = null;
+        if (message != null) lines.add(message.copy().withStyle(ChatFormatting.GRAY));
+        graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
+    }
+
+    private void renderItemTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
         int index = slotAt(mouseX, mouseY);
         if (index < 0 || index >= view.size() || !this.screen.getMenu().getCarried().isEmpty()) return;
         RemoteTerminalRepository.Entry entry = view.get(index);
         ItemStack stack = entry.stack();
         List<Component> lines = new ArrayList<>(Screen.getTooltipFromItem(minecraft, stack));
         lines.add(Component.translatable(TEXT + "stored", CompactAmount.exact(entry.amount())).withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable(TEXT + "hint.click").withStyle(ChatFormatting.DARK_GRAY));
+        TerminalShiftButton.Target target = settings().destination() == Destination.PLAYER
+                ? TerminalShiftButton.Target.PLAYER : TerminalShiftButton.Target.BACKPACK;
+        lines.add(Component.translatable(TEXT + "hint.shift", target.label()).withStyle(ChatFormatting.DARK_GRAY));
         graphics.renderTooltip(font, lines, stack.getTooltipImage(), stack, mouseX, mouseY);
     }
 
@@ -302,13 +472,18 @@ final class RemoteTerminalPanel extends CompositeWidgetBase<WidgetBase> {
         return true;
     }
 
+    /**
+     * Focus is applied by the screen after the click finishes bubbling (see {@link TerminalSearchFocus}); setting it
+     * here directly would be undone by vanilla focusing the tab control during the same click.
+     */
     private void focusSearch(boolean focused) {
         search.setFocused(focused);
         if (focused) {
-            screen.setFocused(search);
-        } else if (screen.getFocused() == search) {
-            screen.setFocused(null);
+            TerminalSearchFocus.request(screen, search);
+            return;
         }
+        TerminalSearchFocus.cancel(screen);
+        if (screen.getFocused() == search) screen.setFocused(null);
     }
 
     @Override
@@ -338,22 +513,6 @@ final class RemoteTerminalPanel extends CompositeWidgetBase<WidgetBase> {
         scrollRow = TerminalLayout.clampScrollRow(scrollRow + (scrollY > 0 ? -step : step), view.size(),
                 layout.columns(), layout.rows());
         return true;
-    }
-
-    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (!search.isFocused()) return false;
-        if (keyCode == 256) {
-            // Escape leaves the search first; a second Escape closes the screen natively.
-            focusSearch(false);
-            return true;
-        }
-        return search.keyPressed(keyCode, scanCode, modifiers);
-    }
-
-    @Override
-    public boolean charTyped(char character, int modifiers) {
-        return search.isFocused() && search.charTyped(character, modifiers);
     }
 
     void onClosed() {
