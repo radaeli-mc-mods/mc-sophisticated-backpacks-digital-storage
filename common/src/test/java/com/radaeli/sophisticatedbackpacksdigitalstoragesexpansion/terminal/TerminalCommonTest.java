@@ -1,6 +1,7 @@
 package com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.terminal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -107,8 +108,10 @@ class TerminalCommonTest {
         assertEquals(9, layout.columns());
         assertEquals(0, layout.shift());
         assertEquals(194, layout.panelWidth());
-        assertEquals(168, layout.panelHeight());
-        assertEquals(6, layout.rows());
+        assertEquals(5, layout.maxRows());
+        assertEquals(5, layout.rows());
+        assertTrue(layout.maxPanelHeight() <= 168);
+        assertTrue(layout.maxPanelHeight() + TerminalLayout.SLOT > 168, "the grid uses every row that fits");
         assertGridFits(layout);
     }
 
@@ -138,11 +141,29 @@ class TerminalCommonTest {
         int previousRows = 0;
         for (int storageRows = 3; storageRows <= 12; storageRows++) {
             var layout = TerminalLayout.compute(1000, 400, 176, 114 + storageRows * 18, 29);
-            assertTrue(layout.rows() > previousRows);
-            assertEquals(storageRows + 3, layout.rows(), "each storage row adds one terminal row");
-            previousRows = layout.rows();
+            assertTrue(layout.maxRows() > previousRows);
+            assertEquals(storageRows + 2, layout.maxRows(), "each storage row adds one terminal row");
+            previousRows = layout.maxRows();
             assertGridFits(layout);
         }
+    }
+
+    @Test
+    void panelOnlyTakesTheRowsTheListingNeeds() {
+        var layout = TerminalLayout.compute(1000, 400, 176, 114 + 6 * 18, 29);
+        assertEquals(8, layout.maxRows());
+        assertEquals(TerminalLayout.MIN_ROWS, layout.withEntries(0).rows());
+        assertEquals(TerminalLayout.MIN_ROWS, layout.withEntries(9).rows());
+        assertEquals(4, layout.withEntries(28).rows());
+        assertEquals(4, layout.withEntries(36).rows());
+        assertEquals(8, layout.withEntries(10_000).rows());
+        assertTrue(layout.withEntries(28).panelHeight() < layout.maxPanelHeight());
+        assertEquals(layout.maxPanelHeight(), layout.withEntries(10_000).panelHeight());
+        assertSame(layout.withEntries(10_000), layout.withEntries(10_000).withEntries(500));
+        assertGridFits(layout.withEntries(28));
+        // A GUI too short for the minimum keeps every row it can hold.
+        var tiny = TerminalLayout.compute(1000, 400, 176, 100, 29);
+        assertEquals(TerminalLayout.MIN_ROWS, tiny.withEntries(0).rows());
     }
 
     @Test
@@ -182,9 +203,12 @@ class TerminalCommonTest {
         assertTrue(layout.gridY() + layout.gridHeight() + TerminalLayout.FOOTER_GAP <= layout.footerY());
         assertTrue(layout.footerY() + TerminalLayout.FOOTER_HEIGHT <= layout.panelHeight() - TerminalLayout.BORDER);
         assertTrue(layout.scrollbarX() + TerminalLayout.SCROLLBAR_WIDTH + TerminalLayout.PAD == layout.panelWidth());
-        assertTrue(layout.searchWidth() >= 40);
-        assertEquals(layout.panelWidth() - TerminalLayout.PAD,
-                layout.buttonX(TerminalLayout.BUTTONS - 1) + TerminalLayout.BUTTON_SIZE);
+        assertTrue(layout.searchWidth() >= 90);
+        assertEquals(layout.contentRight(),
+                layout.shiftButtonX(TerminalLayout.SHIFT_BUTTONS - 1) + TerminalLayout.BUTTON_SIZE);
+        int viewRight = layout.viewButtonX(TerminalLayout.VIEW_BUTTONS - 1) + TerminalLayout.BUTTON_SIZE;
+        assertTrue(viewRight + 4 <= layout.shiftGlyphX(), "view and Shift groups never touch");
+        assertTrue(TerminalLayout.TOOLBAR_Y + TerminalLayout.CONTROL_HEIGHT < layout.gridY());
     }
 
     private static List<Long> serials(List<Entry> entries) {

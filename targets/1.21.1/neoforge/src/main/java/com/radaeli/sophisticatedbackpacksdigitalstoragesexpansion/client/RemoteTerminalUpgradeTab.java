@@ -12,8 +12,9 @@ import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.terminal.Termi
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteTerminalUpgradeContainer;
 
 /**
- * Remote Terminal tab. Closed it is a normal Sophisticated tab button; open it becomes a full-height panel attached to
- * the storage GUI's right edge (top aligned with the GUI, not with the tab button), covering the other tabs. When the
+ * Remote Terminal tab. Closed it is a normal Sophisticated tab button; open it becomes a panel attached to the storage
+ * GUI's right edge (top aligned with the GUI, not with the tab button), covering the tabs behind it. The panel is as
+ * tall as the network listing needs, never taller than the GUI, and resizes the tab when that changes. When the
  * screen lacks room the storage GUI is shifted left through {@link RemoteTerminalScreenShift}.
  */
 public final class RemoteTerminalUpgradeTab extends LinkedStorageUpgradeTab<RemoteTerminalUpgradeContainer> {
@@ -32,7 +33,11 @@ public final class RemoteTerminalUpgradeTab extends LinkedStorageUpgradeTab<Remo
         closedY = y;
         layout = TerminalLayout.compute(screen.width, RemoteTerminalScreenShift.baseLeftPos(screen), screen.getXSize(),
                 screen.getYSize(), LEFT_RESERVED);
-        panel = addHideableChild(new RemoteTerminalPanel(new Position(x, y), layout, container, screen));
+        panel = addHideableChild(new RemoteTerminalPanel(new Position(x, y), layout, container, screen, this::onPanelResized));
+    }
+
+    private void onPanelResized() {
+        if (isOpen) refreshOpenTabDimension();
     }
 
     @Override
@@ -61,7 +66,8 @@ public final class RemoteTerminalUpgradeTab extends LinkedStorageUpgradeTab<Remo
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-        // Covered tabs are already not drawn by Sophisticated, but they still sit earlier in the click order.
+        // Covered tabs are already not drawn by Sophisticated, but they still sit earlier in the click order. The check
+        // runs every frame because the panel height follows the listing, uncovering or covering tabs below it.
         if (isOpen) setSiblingsVisible(false);
         super.render(graphics, mouseX, mouseY, partialTicks);
     }
