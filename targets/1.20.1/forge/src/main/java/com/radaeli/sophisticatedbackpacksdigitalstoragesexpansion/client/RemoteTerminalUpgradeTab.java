@@ -6,6 +6,9 @@ import net.minecraft.network.chat.Component;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.StorageScreenBase;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.Tab;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.UpgradeSettingsTabControl;
+import net.p3pp3rf1y.sophisticatedcore.client.gui.controls.ItemButton;
+import net.p3pp3rf1y.sophisticatedcore.client.gui.controls.Label;
+import net.p3pp3rf1y.sophisticatedcore.client.gui.controls.WidgetBase;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.utils.Position;
 
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.terminal.TerminalLayout;
@@ -22,7 +25,14 @@ public final class RemoteTerminalUpgradeTab extends LinkedStorageUpgradeTab<Remo
     /** Upgrade slot column and storage switches drawn left of the storage GUI. */
     private static final int LEFT_RESERVED = 29;
 
+    /**
+     * Sophisticated draws tabs wider than 128 px with a tiled sprite that has a 3 px left border; narrower tabs have
+     * none. The icon and title are laid out for the narrow sprite, so they are nudged right while the tab is wide.
+     */
+    private static final int WIDE_BORDER = 3;
+
     private final int closedY;
+    private boolean headerNudged;
     private final TerminalLayout.Layout layout;
     private final RemoteTerminalPanel panel;
 
@@ -49,6 +59,7 @@ public final class RemoteTerminalUpgradeTab extends LinkedStorageUpgradeTab<Remo
         super.onTabOpen();
         // The expanded panel spans the GUI height, so it starts at the GUI top instead of at this tab's button.
         setPosition(new Position(x, screen.getGuiTop()));
+        nudgeHeader(true);
         RemoteTerminalScreenShift.request(screen, layout.shift());
         if (!getContainer().hasClientSession()) getContainer().openSession();
     }
@@ -58,6 +69,7 @@ public final class RemoteTerminalUpgradeTab extends LinkedStorageUpgradeTab<Remo
         // SettingsTabBase.close() runs this twice; every step below is idempotent.
         if (y != closedY) setPosition(new Position(x, closedY));
         panel.onClosed();
+        nudgeHeader(false);
         super.onTabClose();
         setSiblingsVisible(true);
         getContainer().closeSession();
@@ -70,6 +82,18 @@ public final class RemoteTerminalUpgradeTab extends LinkedStorageUpgradeTab<Remo
         // runs every frame because the panel height follows the listing, uncovering or covering tabs below it.
         if (isOpen) setSiblingsVisible(false);
         super.render(graphics, mouseX, mouseY, partialTicks);
+    }
+
+    private void nudgeHeader(boolean wide) {
+        if (headerNudged == wide) return;
+        headerNudged = wide;
+        int dx = wide ? WIDE_BORDER : -WIDE_BORDER;
+        for (GuiEventListener child : children()) {
+            if (child instanceof ItemButton || child instanceof Label) {
+                WidgetBase widget = (WidgetBase) child;
+                widget.setPosition(new Position(widget.getX() + dx, widget.getY()));
+            }
+        }
     }
 
     private void setSiblingsVisible(boolean visible) {
