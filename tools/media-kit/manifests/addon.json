@@ -157,6 +157,23 @@
         }
       ]
     },
+    "terminal": {
+      "layout": "features",
+      "entries": [
+        {
+          "id": "terminal",
+          "title": "Remote Terminal",
+          "description": "Search and move items between your linked network and your backpack, without a separate terminal for each storage mod.",
+          "bullets": [
+            "Search by name, @mod or #tag and sort the list.",
+            "Click to take items and Shift-click to send them where you choose."
+          ],
+          "image": "../assets/upgrades/remote_terminal_upgrade.png",
+          "alt": "Remote Terminal upgrade",
+          "pixelated": true
+        }
+      ]
+    },
     "linking": {
       "layout": "alternating",
       "title": "Link your upgrade",
