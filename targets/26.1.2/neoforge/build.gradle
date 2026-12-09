@@ -175,6 +175,9 @@ def validateNativeReport = { File report ->
     if (!(upgrade in ['deposit', 'restock', 'access_contract'])) required += backend + '_' + upgrade + '_backpack_first'
    }
   }
+  required += ['session', 'cursorclicks', 'shifttake', 'shiftrouting', 'shiftroutingfallsback', 'permissionsandcapacity', 'rejectsstalemessages',
+      'recovery', 'settings', 'pagingandcodec', 'pagingbysize'].collect { 'terminal_' + it }
+  backends.each { backend -> required += 'terminal_native_' + backend }
   if ('integrateddynamics' in backends) required += ['topology', 'binding', 'unavailable', 'items', 'channelsandlongcounts', 'nativefilters', 'fluidsandcachedguard', 'nativeinterceptors', 'cachedbackpackguard', 'serviceconservation', 'restockbatches', 'selectivequeries', 'positionfailurecleanup', 'feedingcontainerfallback'].collect { 'integrated_' + it }
  }
  if (names.toSet() != required.collect { 'digitalstorage_tests:' + it }.toSet()) throw new GradleException('Missing required GameTest scenarios: ' + required + '; got ' + names)

@@ -27,7 +27,7 @@ public final class ClientModEvents {
             Stream.of(ModItems.REMOTE_DEPOSIT_UPGRADE, ModItems.REMOTE_RESTOCK_UPGRADE, ModItems.REMOTE_PICKUP_UPGRADE,
                     ModItems.REMOTE_MAGNET_UPGRADE, ModItems.REMOTE_REFILL_UPGRADE, ModItems.REMOTE_FEEDING_UPGRADE,
                     ModItems.REMOTE_ALCHEMY_UPGRADE, ModItems.REMOTE_PUMP_UPGRADE, ModItems.REMOTE_XP_PUMP_UPGRADE,
-                    ModItems.REMOTE_AUTO_SMELTING_UPGRADE, ModItems.REMOTE_CRAFTING_UPGRADE)
+                    ModItems.REMOTE_AUTO_SMELTING_UPGRADE, ModItems.REMOTE_CRAFTING_UPGRADE, ModItems.REMOTE_TERMINAL_UPGRADE)
                     .forEach(item -> LinkedUpgradeAppearance.register(item.get(), item.getId().getPath()));
             MinecraftForge.EVENT_BUS.addListener(RemoteRefillUpgradeTab::appendTargetSlotTooltip);
             UpgradeGuiManager.registerTab(RemoteDepositUpgradeRegistration.CONTAINER_TYPE, RemoteDepositUpgradeTab::new);
@@ -41,6 +41,11 @@ public final class ClientModEvents {
             UpgradeGuiManager.registerTab(RemoteUpgradeRegistrations.XP_PUMP, RemoteXpPumpUpgradeTab::new);
             UpgradeGuiManager.registerTab(RemoteUpgradeRegistrations.AUTO_SMELTING, RemoteAutoSmeltingUpgradeTab::new);
             UpgradeGuiManager.registerTab(RemoteCraftingUpgradeContainer.TYPE, RemoteCraftingUpgradeTab::new);
+            UpgradeGuiManager.registerTab(com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteTerminalUpgradeContainer.TYPE,
+                    RemoteTerminalUpgradeTab::new);
+            // The search box keeps focus after the click that selected it (see TerminalSearchFocus).
+            MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.client.event.ScreenEvent.MouseButtonPressed.Post click) ->
+                    TerminalSearchFocus.afterClick(click.getScreen()));
         });
     }
 }

@@ -83,7 +83,10 @@ if (integratedSupported) {
   }
 }
 const stripKey = backend => backend === 'integrateddynamics' ? 'id' : backend;
-for (const upgrade of ['deposit','restock','pickup','magnet','refill','feeding','alchemy','pump','xp_pump','auto_smelting','crafting']) {
+// Remote Terminal ships on every target; 26.1.2 verifies it with the full linked-state/animation checks below.
+const upgradeNames = ['deposit','restock','pickup','magnet','refill','feeding','alchemy','pump','xp_pump','auto_smelting','crafting'];
+if (minecraft === '26.1.2') upgradeNames.push('terminal');
+for (const upgrade of upgradeNames) {
   const item = `remote_${upgrade}_upgrade`;
   assert(tag.values.includes(`${modId}:${item}`), `Missing upgrade tag: ${item}`);
   JSON.parse(read(`data/${modId}/${recipes}/${item}.json`));
@@ -115,9 +118,24 @@ for (const upgrade of ['deposit','restock','pickup','magnet','refill','feeding',
     assert.equal(definition.model.entries.length, 6, `Missing linked or animation models: ${item}`);
   }
 }
+if (minecraft !== '26.1.2') {
+  // Remote Terminal (TERMINAL plan): the item, its recipe, tag, model and translations ship on every loader.
+  const item = 'remote_terminal_upgrade';
+  assert(tag.values.includes(`${modId}:${item}`), `Missing upgrade tag: ${item}`);
+  JSON.parse(read(`data/${modId}/${recipes}/${item}.json`));
+  JSON.parse(read(`assets/${modId}/models/item/${item}.json`));
+  assert(en[`item.${modId}.${item}`] && pt[`item.${modId}.${item}`], `Missing translation: ${item}`);
+  assert(entries.has(packagePath + 'upgrade/RemoteTerminalUpgradeContainer.class'), 'Missing Remote Terminal container');
+}
+assert(entries.has(packagePath + 'upgrade/RemoteTerminalUpgradeContainer.class'), 'Missing Remote Terminal container');
 const mixins = JSON.parse(read(`${modId}.mixins.json`));
 for (const name of ['PickupContextMixin','MagnetUpgradeWrapperAccessor','ItemEntityPickupDelayAccessor','BackpackFluidCapabilityMixin','AlchemyDefinitionsAccessor']) {
   assert(mixins.mixins.includes(name), `Missing Mixin: ${name}`);
   assert(entries.has(packagePath + 'mixin/' + name + '.class'), `Missing Mixin class: ${name}`);
 }
-console.log(`Verified ${loader} ${minecraft}: eleven upgrades, resources, metadata, bytecode and packaging`);
+const terminalClientMixin = minecraft === '1.20.1' ? 'AbstractContainerScreenTerminalShiftMixin' : 'StorageScreenTerminalShiftMixin';
+assert(mixins.mixins.includes('StorageContainerQuickMoveMixin'), 'Missing Mixin: StorageContainerQuickMoveMixin');
+assert(entries.has(packagePath + 'mixin/StorageContainerQuickMoveMixin.class'), 'Missing Mixin class: StorageContainerQuickMoveMixin');
+assert((mixins.client ?? []).includes('client.' + terminalClientMixin), `Missing client Mixin: ${terminalClientMixin}`);
+assert(entries.has(packagePath + 'mixin/client/' + terminalClientMixin + '.class'), `Missing client Mixin class: ${terminalClientMixin}`);
+console.log(`Verified ${loader} ${minecraft}: twelve upgrades, resources, metadata, bytecode and packaging`);

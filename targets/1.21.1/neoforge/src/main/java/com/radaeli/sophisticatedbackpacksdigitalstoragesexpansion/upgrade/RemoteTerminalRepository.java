@@ -28,7 +28,7 @@ public final class RemoteTerminalRepository {
         revision++;
     }
 
-    void apply(RemoteTerminalSyncPayload payload) {
+    public void apply(RemoteTerminalSyncPayload payload) {
         if (payload.full()) entries.clear();
         for (RemoteTerminalSyncPayload.Entry update : payload.entries()) {
             Entry existing = entries.get(update.serial());

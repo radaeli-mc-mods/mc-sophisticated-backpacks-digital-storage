@@ -32,6 +32,9 @@ public abstract class LinkedStorageUpgradeContainer<W extends LinkedStorageUpgra
         }
         // Filters use Sophisticated's own packet and persistence implementation, with the same menu guard.
         handleSettingsPacket(data);
+        if (handleSessionPacket(data, context.get())) {
+            return;
+        }
         if (!com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage.NbtChecks.has(data, ACTION, net.minecraft.nbt.Tag.TAG_STRING)) {
             return;
         }
@@ -49,6 +52,14 @@ public abstract class LinkedStorageUpgradeContainer<W extends LinkedStorageUpgra
     }
 
     protected void handleSettingsPacket(CompoundTag data) {
+    }
+
+    /**
+     * Messages carrying more than an action name, already validated against the live menu and open tab (P04).
+     * Returns true when consumed; the enabled state and rate limits are the implementation's responsibility.
+     */
+    protected boolean handleSessionPacket(CompoundTag data, UpgradeOperationContext context) {
+        return false;
     }
 
     protected abstract void handleAction(String action, UpgradeOperationContext context);

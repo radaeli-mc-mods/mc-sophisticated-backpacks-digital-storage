@@ -63,6 +63,18 @@ public final class UpgradeNetworkGameTests {
                 tests.put(alternate, FUNCTIONS.register(alternate, () -> helper -> run(helper, backend, upgrade, true)));
             }
         }
+        // Remote Terminal (TERMINAL plan): memory-network cases always, native blocks per installed backend.
+        Map<String, Consumer<GameTestHelper>> terminal = new LinkedHashMap<>(Map.ofEntries(
+                Map.entry("session", TerminalGameTests::terminalSession), Map.entry("cursorclicks", TerminalGameTests::terminalCursorClicks),
+                Map.entry("shifttake", TerminalGameTests::terminalShiftTake), Map.entry("shiftrouting", TerminalGameTests::terminalShiftRouting),
+                Map.entry("shiftroutingfallsback", TerminalGameTests::terminalShiftRoutingFallsBack),
+                Map.entry("permissionsandcapacity", TerminalGameTests::terminalPermissionsAndCapacity),
+                Map.entry("rejectsstalemessages", TerminalGameTests::terminalRejectsStaleMessages),
+                Map.entry("recovery", TerminalGameTests::terminalRecovery), Map.entry("settings", TerminalGameTests::terminalSettings),
+                Map.entry("pagingandcodec", TerminalGameTests::terminalPagingAndCodec),
+                Map.entry("pagingbysize", TerminalGameTests::terminalPagingBySize)));
+        for (String backend : expectedBackends()) terminal.put("native_" + backend, helper -> TerminalNetworkGameTests.run(helper, backend));
+        terminal.forEach((name, function) -> tests.put("terminal_" + name, FUNCTIONS.register("terminal_" + name, () -> function)));
         if (expectedBackends().contains("integrateddynamics")) {
             Map<String, Consumer<GameTestHelper>> integrated = Map.ofEntries(
                 Map.entry("topology", IntegratedAccessGameTests::topology), Map.entry("binding", IntegratedAccessGameTests::binding),
@@ -100,7 +112,7 @@ public final class UpgradeNetworkGameTests {
         helper.assertTrue(ModList.get().isLoaded("sophisticatedcore") && ModList.get().isLoaded("sophisticatedbackpacks"), "Required Sophisticated mods were not loaded");
         helper.assertTrue(ModList.get().isLoaded("guideme") == expectedBackends().contains("ae2"), "Unexpected GuideME profile");
         for (String backend : BACKENDS) helper.assertTrue(ModList.get().isLoaded(backend) == (expectedBackends().contains(backend) || (backend.equals("integrateddynamics") && System.getProperty("digitalstorage.backendProfile").equals("dynamics"))), "Unexpected mod profile: " + backend);
-        helper.assertTrue(ModItems.ITEMS.getEntries().size() == 11, "Expected all eleven upgrades");
+        helper.assertTrue(ModItems.ITEMS.getEntries().size() == 12, "Expected all twelve upgrades");
         helper.succeed();
     }
     private void run(GameTestHelper helper, String backend, String upgrade, boolean backpackFirst) {

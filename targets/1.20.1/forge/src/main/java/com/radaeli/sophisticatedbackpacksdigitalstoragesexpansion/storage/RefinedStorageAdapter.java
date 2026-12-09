@@ -112,6 +112,24 @@ public final class RefinedStorageAdapter implements StorageAdapter {
             return List.copyOf(items);
         }
 
+        /** One pass over the network's tracked item list, whose entries already carry their amount. */
+        @Override
+        public List<com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.terminal.TerminalSyncTracker.Stock<TerminalKey>>
+                terminalStocks(ServerPlayer player) {
+            INetwork network = network();
+            if (network == null) return List.of();
+            var stocks = new ArrayList<com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.terminal
+                    .TerminalSyncTracker.Stock<TerminalKey>>();
+            network.getItemStorageCache().getList().getStacks().forEach(entry -> {
+                ItemStack stack = entry.getStack();
+                if (!stack.isEmpty() && stack.getCount() > 0) {
+                    stocks.add(new com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.terminal.TerminalSyncTracker
+                            .Stock<>(TerminalKey.of(stack), stack.getCount()));
+                }
+            });
+            return stocks;
+        }
+
         @Override public int simulateExtract(ItemStack stack, int amount, ServerPlayer player) {
             INetwork network = network();
             return network == null ? 0 : network.extractItem(stack.copyWithCount(1), amount, Action.SIMULATE).getCount();

@@ -1,6 +1,6 @@
 # Remote Terminal — plano de implementação
 
-> **Plano oficial** · Promovido de [docs/roadmap/novos/TERMINAL.md](../roadmap/novos/TERMINAL.md) em 2026-12-07 com as decisões do usuário sobre interface, estado inicial e custo de leitura. **Estado:** implementado somente no NeoForge 1.21.1; Forge 1.20.1 e NeoForge 26.1.2 pendentes.
+> **Plano oficial** · Promovido de [docs/roadmap/novos/TERMINAL.md](../roadmap/novos/TERMINAL.md) em 2026-12-07 com as decisões do usuário sobre interface, estado inicial e custo de leitura. **Estado:** implementado nos três targets (Forge 1.20.1, NeoForge 1.21.1 e 26.1.2); validação manual em jogo pendente somente no NeoForge 1.21.1; Forge 1.20.1 e NeoForge 26.1.2 pendentes.
 
 ## 1. Objetivo e comportamento
 
@@ -46,10 +46,12 @@ Comportamento:
 | AE2 | `MEStorageMenu` + `IncrementalUpdateHelper`: serial por chave, diff por tick contra o `KeyCounter` anterior, `MEInventoryUpdatePacket`; busca e ordenação no cliente. | `IStorageService.getCachedInventory()` (cache que o próprio grid mantém), sem nova varredura. |
 | Refined Storage 2 | Listeners do `RootStorage` e lista inicial completa; `getAll()` copia a lista rastreada. | Uma passagem por `getAll()`. |
 | Tom's Simple Storage | O block entity do terminal mantém `getStacks()` e só atualiza quando o tracker muda; `TerminalSyncManager` envia IDs inteiros e diffs. | `getStacks()` do terminal sem fio; varredura padrão só se o cache estiver vazio. |
-| SCC | `NetworkView.stock(gameTime,false)` varre uma vez por tick e fica em cache por versão. | `withoutGhosts(stock(...).sorted())`, ignorando fluidos, químicos, almas e source. |
+| SCC | `NetworkView.stock(gameTime,false)` varre uma vez por tick e fica em cache por versão. | Listagem padrão do adaptador (`getAvailableItemAmounts`): as chaves de `stock(...)` perdem os componentes do item (verificado em GameTest). |
 | Integrated Dynamics | Índice de canal com observadores. | Listagem padrão do adaptador (`getAvailableItemAmounts`); índice próprio fica para depois. |
 
-## 4. Arquitetura implementada (NeoForge 1.21.1)
+## 4. Arquitetura implementada
+
+A descrição abaixo usa o NeoForge 1.21.1 como referência; as diferenças dos outros targets estão no fim desta seção ([Diferenças por target](#diferencas-por-target)).
 
 - **`common` (`terminal/`):**
   - `TerminalSyncTracker`: serial estável por identidade dentro da sessão, soma saturada de duplicatas e diff (`full`, `upserts`, `removed`).
@@ -61,16 +63,16 @@ Comportamento:
 - **Item e receita ([P06](../UPGRADES.md#P06), [P07](../UPGRADES.md#P07)):**
   - `RemoteTerminalUpgradeItem` estende `LinkedStorageUpgradeItem`, limite 1. Como não há upgrade nativo correspondente, não há conflito com upgrade Sophisticated.
   - Receita `minecraft:crafting_shaped` no padrão P07 com `sophisticatedbackpacks:upgrade_base` no centro.
-  - Ícone original 16×16 em `design/upgrade-refresh/originals/remote_terminal_upgrade.png` (barra de busca sobre grade), exportado pela linha visual; `export_upgrades.py` restringe o Terminal ao target 1.21.1.
-- **Leitura por backend:** `StorageTarget.terminalStocks(ServerPlayer)`, com implementação padrão baseada em `getAvailableItemAmounts` e sobrescritas para AE2, RS, Tom's e SCC (seção 3). Cada adaptador devolve uma `TerminalKey` com a identidade nativa (`AEItemKey`, `ItemResource`, `StoredItemStack`, `StackKey` do SCC) e um exemplar de uma unidade.
+  - Ícone original 16×16 em `design/upgrade-refresh/originals/remote_terminal_upgrade.png` (barra de busca sobre grade), exportado pela linha visual; `export_upgrades.py` gera o Terminal para os três targets (1.21.1, 1.20.1 e 26.1.2).
+- **Leitura por backend:** `StorageTarget.terminalStocks(ServerPlayer)`, com implementação padrão baseada em `getAvailableItemAmounts` e sobrescritas para AE2, RS e Tom's (seção 3). Cada sobrescrita devolve uma `TerminalKey` com a identidade nativa (`AEItemKey`, `ItemResource`, `StoredItemStack`) e um exemplar de uma unidade; a implementação padrão usa `TerminalKey.of(exemplar)`.
 - **Sessão no servidor (`RemoteTerminalUpgradeContainer`):**
-  - O cliente abre a sessão com um token ao abrir a aba e a encerra ao fechar. Sem sessão, o custo por tick é uma consulta ao menu aberto, sem acesso à rede ([P11](../UPGRADES.md#P11)).
+  - O cliente abre a sessão com um token ao abrir a aba e a encerra ao fechar. Sem sessão, o custo por tick é uma consulta ao menu aberto, sem acesso à rede ([P11](../UPGRADES.md#P11)). O tick do servidor também encerra a sessão quando a aba deixa de estar aberta, porque a mensagem `close` chega depois da troca de aba e é recusada.
   - Atualização a cada 10 ticks, e no tick seguinte após uma ação. Só envia quando há diff ou mudança de estado/permissões.
   - Conecta com `EXTRACT` e `INSERT` para obter permissões independentes. Sem `EXTRACT` a lista fica vazia: acesso somente de depósito não revela o conteúdo.
   - Falha de listagem registra um aviso uma vez por sessão e aparece como indisponível.
 - **Protocolo:**
   - C2S pelo canal nativo do container Sophisticated (`open`, `close`, `click` com serial e ação, configurações).
-  - S2C dedicado `RemoteTerminalSyncPayload`: menu, container, token, estado, flags, até 128 entradas e 4.096 remoções por pacote. O stack só vai na primeira vez que um serial aparece; depois, somente serial e quantidade.
+  - S2C dedicado `RemoteTerminalSyncPayload`: menu, container, token, estado, flags, até 128 entradas e 4.096 remoções por pacote, e páginas fechadas por tamanho (512 KiB de entradas codificadas, para ficar bem abaixo do limite de 1 MiB do payload personalizado). Um stack maior que 900 KiB não cabe em nenhum pacote e simplesmente não aparece na grade. O stack só vai na primeira vez que um serial aparece; depois, somente serial e quantidade.
   - O cliente ignora páginas de outra sessão.
 - **Ações (`RemoteTerminalService`, [P08](../UPGRADES.md#P08), [P10](../UPGRADES.md#P10)):**
   - Uma ação por tick. O serial resolve a identidade exata da sessão no servidor; serial desconhecido não faz nada.
@@ -88,6 +90,14 @@ Comportamento:
 - **Shift+clique para a rede (servidor):** `StorageContainerQuickMoveMixin` intercepta o método privado `StorageContainerMenuBase.mergeSlotStack` para slots da mochila e do jogador quando a aba aberta é o Terminal. `RemoteTerminalUpgradeContainer.interceptShiftMove` decide: `-1` mantém o nativo; no cliente cancela sem prever; no servidor, com sessão e alvo `INSERT`, insere sob `StorageTransferGuard`, reduz o stack pelo aceito ([P08](../UPGRADES.md#P08), [P10](../UPGRADES.md#P10)) e agenda o diff. A conexão `INSERT` é reutilizada dentro do mesmo tick ([P11](../UPGRADES.md#P11)), então o Shift+duplo-clique conecta uma vez. Rede cheia devolve `false`, encerrando o laço de repetição do vanilla.
 - **Estado inicial fechado:** `onInit` remove o `openTabId` do Terminal quando o menu está sendo aberto (não quando os containers são recriados dentro do mesmo menu).
 
+### Diferenças por target
+
+<a id="diferencas-por-target"></a>
+
+- **Forge 1.20.1:** mesmo contrato de `common`, container, serviço, sessão e testes. O S2C usa um `SimpleChannel` (`RemoteTerminalSyncPayload.send`) com a mesma paginação por tamanho. A UI não tem o `StorageScreenBase` do 1.21.1 como ponto de extensão do deslocamento: `AbstractContainerScreenTerminalShiftMixin` (mixin em `AbstractContainerScreen`, fim de `init`) usa `@Accessor("leftPos")` para ler e gravar a posição (um `@Shadow` não entrava no refmap), e o foco da busca é aplicado por `ScreenEvent.MouseButtonPressed.Post`. O mixin de Shift+clique usa `remap = false`. Sem SCC.
+- **NeoForge 26.1.2:** mesmo contrato e mesma paginação por tamanho. Segue as APIs do 26.1: nomes Mojang sem ofuscação, `Identifier`, `ResourceHandler`/`Transaction` por meio de `LocalItemAccess`, desenho por `GuiGraphicsExtractor` (`extract*`), eventos de entrada `MouseButtonEvent`/`KeyEvent`/`CharacterEvent`, definição de item em `items/remote_terminal_upgrade.json` com o `linked_state`, e payload registrado por `event.registrar("1").playToClient`. Todos os cinco backends.
+- **1.21.1:** a paginação por tamanho foi acrescentada nesta etapa (antes só havia o limite de 128 entradas).
+
 ### Exceção de rede ([P06](../UPGRADES.md#P06))
 
 O canal nativo do container só leva C2S. A lista da rede precisa de S2C, então o Terminal usa um único payload S2C dedicado, no mesmo modelo da exceção do catálogo de Crafting no 26.1.2. Esse payload é efêmero, ligado à sessão do menu aberto e enviado só com a aba aberta. Consulta, ações e validação continuam no container nativo.
@@ -100,9 +110,11 @@ O canal nativo do container só leva C2S. A lista da rede precisa de S2C, então
 | Refined Storage | Sim | `getAll()` do `RootStorage`; permissões independentes. |
 | Tom's Simple Storage | Sim | Cache `getStacks()` do terminal; sem simulação pública de inserção, sobra volta ao cursor ou à recuperação. |
 | Integrated Dynamics + Tunnels | Sim | Listagem padrão do adaptador; índice nativo ainda não usado. |
-| SCC (NeoForge) | Sim | Estoque do `NetworkView` sem fantasmas; somente itens. |
+| SCC (NeoForge 1.21.1 e 26.1.2) | Sim | Listagem padrão do adaptador, com componentes preservados; somente itens. Não existe no Forge 1.20.1. |
 
 Alcance, energia e permissões seguem [P03](../UPGRADES.md#P03): o terminal não amplia o alcance nativo.
+
+**Limitação observada no adaptador do Tom's do NeoForge 1.21.1 (compartilhado, não corrigida):** a inserção só encontra slots depois que o estoque do terminal Tom's foi lido ao menos uma vez. A aba do Terminal faz essa leitura ao abrir; o efeito nos demais upgrades antes de qualquer leitura não foi testado. O adaptador do 26.1.2 inicializa o tracker antes da primeira operação e não tem essa limitação; no Forge 1.20.1 o Tom's não é suportado.
 
 ## 6. Fluxo operacional, falhas e ciclo de vida
 
@@ -119,10 +131,10 @@ Alcance, energia e permissões seguem [P03](../UPGRADES.md#P03): o terminal não
 - [x] `common`: tracker, busca, ordenação, ações, layout e formatação, com testes unitários em `TerminalCommonTest`.
 - [x] NeoForge 1.21.1: item, receita, tag, traduções EN/PT-BR, adaptadores, container, payload, aba, painel e deslocamento da GUI.
 - [x] Ícone original 16×16 e variantes/animações geradas para o 1.21.1.
-- [ ] Regressões automatizadas no target: cliques e meia stack, Shift+clique por destino, somente inserção/extração, rede cheia, proteção contra ciclo, pacote de sessão encerrada ou forjado.
-- [ ] Porte para Forge 1.20.1 e NeoForge 26.1.2.
+- [x] Regressões automatizadas no NeoForge 1.21.1: cliques e meia stack, Shift+clique por destino, somente inserção/extração, rede cheia, proteção contra ciclo, pacote de sessão encerrada ou forjado, recuperação, configurações e paginação/codec (GameTests com rede em memória), mais um fluxo com blocos nativos de AE2, RS, Tom's, SCC e Integrated Dynamics. `runGameTestServer -PbackendProfile=all`: 31/31 em 2026-12-09. Não cobre a GUI.
+- [x] Porte para Forge 1.20.1 e NeoForge 26.1.2 (2026-12-09): item, receita, tag, traduções, ícone/animações, adaptadores, container, serviço, payload, aba, painel, mixins e os mesmos GameTests. `runGameTestServer -PbackendProfile=all`: Forge 1.20.1 47/47 (15 do Terminal, sem SCC), NeoForge 1.21.1 32/32 (16 do Terminal) e NeoForge 26.1.2 com 151 cenários exigidos pelo gate (16 do Terminal). O gate de cada target exige os nomes dos cenários do Terminal; `tools/verify-jar.mjs` confere item, receita, tag, traduções, mixins e o container no JAR dos três targets. `build` (JUnit, `verifyIntegratedResources`/verificação do JAR de produção) aprovado nos três targets em 2026-12-09, e `:common:test` aprovado.
 - [x] Polimento de UI (2026-12-08): busca em linha própria com dica, barra de ferramentas, rodapé com status, altura conforme o conteúdo, correção do foco da busca e Shift+clique configurável para mochila e inventário. `:common:test` e compilação do 1.21.1 aprovados; sem validação em jogo.
-- [ ] **Validação manual em jogo ([P12](../UPGRADES.md#P12)):** aparência e alinhamento do painel em várias escalas de GUI e tamanhos de mochila, deslocamento e redução de colunas, altura com rede vazia/pequena/grande, foco e digitação na busca (inclusive a tecla de inventário e JEI), os três destinos de Shift+clique (incluindo rede cheia, sem `INSERT` e Shift+duplo-clique), estado fechado ao reabrir, redes grandes (centenas de tipos), servidor dedicado e os cinco backends.
+- [ ] **Validação manual em jogo ([P12](../UPGRADES.md#P12)):** aparência e alinhamento do painel em várias escalas de GUI e tamanhos de mochila, deslocamento e redução de colunas, altura com rede vazia/pequena/grande, foco e digitação na busca (inclusive a tecla de inventário e JEI), os três destinos de Shift+clique (incluindo rede cheia, sem `INSERT` e Shift+duplo-clique), estado fechado ao reabrir, redes grandes (centenas de tipos), servidor dedicado e os cinco backends — em cada um dos três targets (Forge 1.20.1 e NeoForge 26.1.2 ainda não foram abertos em jogo; os mixins de cliente e o desenho da GUI não têm cobertura automatizada).
 
 ## 8. Decisões tomadas sobre as questões em aberto
 

@@ -46,6 +46,9 @@ public final class ModItems {
                     properties));
     public static final DeferredItem<RemoteCraftingUpgradeItem> REMOTE_CRAFTING_UPGRADE = ITEMS.registerItem(
             "remote_crafting_upgrade", RemoteCraftingUpgradeItem::new);
+    public static final DeferredItem<com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteTerminalUpgradeItem>
+            REMOTE_TERMINAL_UPGRADE = ITEMS.registerItem("remote_terminal_upgrade",
+                    com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteTerminalUpgradeItem::new);
 
     private ModItems() {
     }

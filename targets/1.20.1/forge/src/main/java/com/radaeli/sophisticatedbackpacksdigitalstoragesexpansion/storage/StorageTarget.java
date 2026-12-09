@@ -55,6 +55,22 @@ public interface StorageTarget {
         return List.copyOf(items);
     }
 
+    /**
+     * Listing for an open Remote Terminal session. Backends override this to read the same cached view their own
+     * terminals use; the default derives it from the generic snapshot. Callers must already have connected with the
+     * operation they need (P03/P04); the result is a transient snapshot, never a reservation (P08/P11).
+     */
+    default List<com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.terminal.TerminalSyncTracker.Stock<TerminalKey>>
+            terminalStocks(ServerPlayer player) {
+        var stocks = new java.util.ArrayList<com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.terminal
+                .TerminalSyncTracker.Stock<TerminalKey>>();
+        for (StoredItemAmount value : getAvailableItemAmounts(player)) {
+            stocks.add(new com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.terminal.TerminalSyncTracker.Stock<>(
+                    TerminalKey.of(value.exemplar()), value.amount()));
+        }
+        return stocks;
+    }
+
     default int simulateExtract(ItemStack stack, int amount, ServerPlayer player) {
         return 0;
     }

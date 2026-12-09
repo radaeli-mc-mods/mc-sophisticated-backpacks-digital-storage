@@ -10,11 +10,13 @@
     "MagnetUpgradeWrapperAccessor",
     "ItemEntityPickupDelayAccessor",
     "BackpackFluidCapabilityMixin",
-    "AlchemyDefinitionsAccessor"
+    "AlchemyDefinitionsAccessor",
+    "StorageContainerQuickMoveMixin"
   ],
   "client": [
     "client.BackpackBakedModelMixin",
-    "client.BackpackItemOverrideListMixin"
+    "client.BackpackItemOverrideListMixin",
+    "client.AbstractContainerScreenTerminalShiftMixin"
   ],
   "injectors": {
     "defaultRequire": 1
