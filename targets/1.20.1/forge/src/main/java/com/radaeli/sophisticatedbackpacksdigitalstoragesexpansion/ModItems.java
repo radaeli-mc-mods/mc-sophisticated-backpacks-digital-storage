@@ -46,6 +46,9 @@ public final class ModItems {
                     () -> net.p3pp3rf1y.sophisticatedbackpacks.init.ModItems.AUTO_SMELTING_UPGRADE.get().getAutoCookingUpgradeConfig()));
     public static final RegistryObject<RemoteCraftingUpgradeItem> REMOTE_CRAFTING_UPGRADE = ITEMS.register(
             "remote_crafting_upgrade", RemoteCraftingUpgradeItem::new);
+    public static final RegistryObject<com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteTerminalUpgradeItem>
+            REMOTE_TERMINAL_UPGRADE = ITEMS.register("remote_terminal_upgrade",
+                    com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteTerminalUpgradeItem::new);
 
     private ModItems() {
     }

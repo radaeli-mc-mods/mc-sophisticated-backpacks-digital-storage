@@ -9,12 +9,14 @@
     "MagnetUpgradeWrapperAccessor",
     "ItemEntityPickupDelayAccessor",
     "BackpackFluidCapabilityMixin",
-    "AlchemyDefinitionsAccessor"
+    "AlchemyDefinitionsAccessor",
+    "StorageContainerQuickMoveMixin"
   ],
   "client": [
     "LinkedUpgradeGuiAnimationMixin",
     "client.BackpackItemModelMixin",
-    "client.BackpackBlockStateModelMixin"
+    "client.BackpackBlockStateModelMixin",
+    "client.StorageScreenTerminalShiftMixin"
   ],
   "injectors": {
     "defaultRequire": 1

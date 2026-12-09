@@ -10,7 +10,6 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 
-import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage.StorageAdapterRegistry;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage.StorageConnection;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage.StorageOperation;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage.StorageTarget;
@@ -30,21 +29,21 @@ final class RemoteTerminalService {
     private RemoteTerminalService() {
     }
 
-    static void click(UpgradeOperationContext context, RemoteTerminalUpgradeWrapper wrapper, TerminalAction action,
-            Optional<TerminalKey> key, long knownAmount) {
+    static void click(TerminalAccess access, UpgradeOperationContext context, RemoteTerminalUpgradeWrapper wrapper,
+            TerminalAction action, Optional<TerminalKey> key, long knownAmount) {
         if (action.extracts()) {
-            key.ifPresent(value -> extract(context, wrapper, action, value.exemplar(), knownAmount));
+            key.ifPresent(value -> extract(access, context, wrapper, action, value.exemplar(), knownAmount));
         } else {
-            insertCursor(context, wrapper, action == TerminalAction.INSERT_ONE);
+            insertCursor(access, context, wrapper, action == TerminalAction.INSERT_ONE);
         }
     }
 
-    private static void insertCursor(UpgradeOperationContext context, RemoteTerminalUpgradeWrapper wrapper, boolean single) {
+    private static void insertCursor(TerminalAccess access, UpgradeOperationContext context, RemoteTerminalUpgradeWrapper wrapper, boolean single) {
         ServerPlayer player = context.player();
         AbstractContainerMenu menu = player.containerMenu;
         ItemStack carried = menu.getCarried();
         if (carried.isEmpty()) return;
-        Optional<StorageTarget> target = connect(context, wrapper, StorageOperation.INSERT);
+        Optional<StorageTarget> target = connect(access, context, wrapper, StorageOperation.INSERT);
         if (target.isEmpty()) return;
         ItemStack offer = single ? carried.copyWithCount(1) : carried.copy();
         ItemStack remainder;
@@ -61,7 +60,7 @@ final class RemoteTerminalService {
         menu.setCarried(carried.isEmpty() ? ItemStack.EMPTY : carried);
     }
 
-    private static void extract(UpgradeOperationContext context, RemoteTerminalUpgradeWrapper wrapper, TerminalAction action,
+    private static void extract(TerminalAccess access, UpgradeOperationContext context, RemoteTerminalUpgradeWrapper wrapper, TerminalAction action,
             ItemStack exemplar, long knownAmount) {
         ServerPlayer player = context.player();
         AbstractContainerMenu menu = player.containerMenu;
@@ -79,7 +78,7 @@ final class RemoteTerminalService {
             request = action.cursorRequest(maxStack, carried.getCount(), knownAmount);
             if (request <= 0) return;
         }
-        Optional<StorageTarget> target = connect(context, wrapper, StorageOperation.EXTRACT);
+        Optional<StorageTarget> target = connect(access, context, wrapper, StorageOperation.EXTRACT);
         if (target.isEmpty()) return;
         ItemStack extracted;
         try (StorageTransferGuard ignored = StorageTransferGuard.blockExternalExtraction(context.storage())) {
@@ -87,13 +86,13 @@ final class RemoteTerminalService {
         }
         if (extracted.isEmpty()) return;
         if (!ItemStack.isSameItemSameComponents(extracted, exemplar)) {
-            recover(context, target.get(), extracted);
+            recover(access, context, target.get(), extracted);
             return;
         }
         ItemStack leftover = action == TerminalAction.SHIFT_TAKE
                 ? deliver(context, wrapper.getSettings().destination(), extracted)
                 : toCursor(menu, extracted, maxStack);
-        recover(context, target.get(), leftover);
+        recover(access, context, target.get(), leftover);
     }
 
     private static ItemStack toCursor(AbstractContainerMenu menu, ItemStack extracted, int maxStack) {
@@ -144,9 +143,9 @@ final class RemoteTerminalService {
     }
 
     /** P08: back to the network when insertion is allowed, then the player's native recovery. */
-    private static void recover(UpgradeOperationContext context, StorageTarget source, ItemStack remainder) {
+    private static void recover(TerminalAccess access, UpgradeOperationContext context, StorageTarget source, ItemStack remainder) {
         if (remainder.isEmpty()) return;
-        StorageConnection insert = StorageAdapterRegistry.connect(context.player(), source.endpoint(), context.source(),
+        StorageConnection insert = access.connect(context.player(), Optional.of(source.endpoint()), context.source(),
                 StorageOperation.INSERT);
         if (insert.target().isPresent()) {
             try (StorageTransferGuard ignored = StorageTransferGuard.blockExternalInsertion(context.storage())) {
@@ -156,10 +155,10 @@ final class RemoteTerminalService {
         if (!remainder.isEmpty()) context.player().getInventory().placeItemBackInInventory(remainder);
     }
 
-    private static Optional<StorageTarget> connect(UpgradeOperationContext context, RemoteTerminalUpgradeWrapper wrapper,
+    private static Optional<StorageTarget> connect(TerminalAccess access, UpgradeOperationContext context, RemoteTerminalUpgradeWrapper wrapper,
             StorageOperation operation) {
-        StorageConnection connection = StorageAdapterRegistry.connect(context.player(), wrapper.getEndpoint(),
-                context.source(), operation);
+        StorageConnection connection = access.connect(context.player(), wrapper.getEndpoint(), context.source(),
+                operation);
         if (connection.target().isEmpty()) {
             context.player().displayClientMessage(Component.translatable(connection.status() == StorageConnection.Status.UNAVAILABLE
                     ? TEXT + (operation == StorageOperation.INSERT ? "no_insert" : "no_extract")

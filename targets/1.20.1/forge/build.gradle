@@ -335,7 +335,7 @@ tasks.register('verifyForgeResources') {
         ['remote_deposit_upgrade', 'remote_restock_upgrade', 'remote_pickup_upgrade',
          'remote_magnet_upgrade', 'remote_refill_upgrade', 'remote_feeding_upgrade',
          'remote_alchemy_upgrade', 'remote_pump_upgrade', 'remote_xp_pump_upgrade', 'remote_auto_smelting_upgrade',
-         'remote_crafting_upgrade'].each { recipeName ->
+         'remote_crafting_upgrade', 'remote_terminal_upgrade'].each { recipeName ->
             def recipeFile = new File(recipeDir, "${recipeName}.json")
             if (!recipeFile.isFile()) {
                 throw new GradleException("Missing Forge recipe: ${recipeFile}")
@@ -386,7 +386,8 @@ tasks.register('verifyForgeResources') {
         ['PickupContextMixin', 'MagnetUpgradeWrapperAccessor', 'ItemEntityPickupDelayAccessor',
          'BackpackFluidCapabilityMixin',
          'AlchemyDefinitionsAccessor',
-         'client.BackpackBakedModelMixin', 'client.BackpackItemOverrideListMixin'].each { mixin ->
+         'StorageContainerQuickMoveMixin',
+         'client.BackpackBakedModelMixin', 'client.BackpackItemOverrideListMixin', 'client.AbstractContainerScreenTerminalShiftMixin'].each { mixin ->
             if (!(mixins.mixins + (mixins.client ?: [])).contains(mixin)) throw new GradleException("Required Forge Mixin is missing: ${mixin}")
         }
     }
@@ -412,7 +413,10 @@ tasks.named('runGameTestServer') {
         def xml = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(report.get().asFile)
         def cases = xml.getElementsByTagName('testcase')
         def names = (0..<cases.length).collect { cases.item(it).getAttribute('name').toLowerCase() }
-        def required = ['profile']
+        def required = ['profile', 'terminalsession', 'terminalcursorclicks', 'terminalshifttake', 'terminalshiftrouting',
+                'terminalshiftroutingfallsback', 'terminalpermissionsandcapacity', 'terminalrejectsstalemessages',
+                'terminalrecovery', 'terminalsettings', 'terminalpagingandcodec', 'terminalpagingbysize', 'terminalnativeae2', 'terminalnativerefinedstorage',
+                'terminalnativetoms', 'terminalnativeintegrated']
         if ('integratedtunnels' in profileBackends) required += ['topology', 'binding', 'unavailable', 'items', 'channelsandlongcounts', 'nativefilters', 'fluidsandcachedguard', 'nativeinterceptors', 'cachedbackpackguard', 'serviceconservation', 'restockbatches', 'selectivequeries', 'positionfailurecleanup', 'feedingcontainerfallback', 'omnimembership']
         if (xml.getElementsByTagName('failure').length || xml.getElementsByTagName('error').length || xml.getElementsByTagName('skipped').length
                 || names.size() != names.toSet().size() || required.any { name -> names.count { it == name } != 1 }

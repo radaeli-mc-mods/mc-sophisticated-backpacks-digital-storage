@@ -22,6 +22,10 @@ public record RemoteTerminalSyncPayload(int menu, int container, long session, b
         int flags, List<Entry> entries, long[] removed) implements CustomPacketPayload {
     public static final int MAX_ENTRIES = 128;
     public static final int MAX_REMOVED = 4096;
+    /** A page is closed once its encoded entries reach this size, well below the 1 MiB custom payload limit. */
+    public static final int MAX_PAGE_BYTES = 512 * 1024;
+    /** One entry larger than this cannot travel at all (a 1 MiB packet must also carry the page header). */
+    public static final int MAX_ENTRY_BYTES = 900 * 1024;
     public static final int FLAG_EXTRACT = 1;
     public static final int FLAG_INSERT = 2;
     public static final int FLAG_DISABLED = 4;
@@ -67,6 +71,20 @@ public record RemoteTerminalSyncPayload(int menu, int container, long session, b
         long[] removed = new long[removedCount];
         for (int i = 0; i < removedCount; i++) removed[i] = buffer.readVarLong();
         return new RemoteTerminalSyncPayload(menu, container, session, full, status, flags, List.copyOf(entries), removed);
+    }
+
+    /** Encoded size of one entry, so the server can fill pages by bytes and not only by count. */
+    public static int encodedSize(net.minecraft.core.RegistryAccess access, Entry entry) {
+        var buffer = new RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), access,
+                net.neoforged.neoforge.network.connection.ConnectionType.NEOFORGE);
+        try {
+            buffer.writeVarLong(entry.serial());
+            buffer.writeVarLong(entry.amount());
+            ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, entry.stack());
+            return buffer.writerIndex();
+        } finally {
+            buffer.release();
+        }
     }
 
     @Override

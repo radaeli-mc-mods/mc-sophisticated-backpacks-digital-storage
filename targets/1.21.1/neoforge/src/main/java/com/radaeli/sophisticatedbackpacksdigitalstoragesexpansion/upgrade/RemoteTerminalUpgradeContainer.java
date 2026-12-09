@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Consumer;
 
 import com.mojang.logging.LogUtils;
 import net.minecraft.nbt.CompoundTag;
@@ -17,7 +18,6 @@ import net.p3pp3rf1y.sophisticatedcore.common.gui.StorageContainerMenuBase;
 import net.p3pp3rf1y.sophisticatedcore.common.gui.UpgradeContainerType;
 import org.slf4j.Logger;
 
-import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage.StorageAdapterRegistry;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage.StorageConnection;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage.StorageOperation;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage.StorageTarget;
@@ -56,6 +56,8 @@ public final class RemoteTerminalUpgradeContainer extends LinkedStorageUpgradeCo
     // Insert connection reused by Shift + click moves within one game tick (P11).
     private long shiftTick = Long.MIN_VALUE;
     private Optional<StorageTarget> shiftTarget = Optional.empty();
+    private TerminalAccess access = TerminalAccess.NATIVE;
+    private Consumer<RemoteTerminalSyncPayload> sender = this::sendToPlayer;
 
     // Client session state.
     private final RemoteTerminalRepository repository = new RemoteTerminalRepository();
@@ -80,6 +82,43 @@ public final class RemoteTerminalUpgradeContainer extends LinkedStorageUpgradeCo
         if (!sameMenu && storage.getOpenTabId().filter(id -> id == getUpgradeContainerId()).isPresent()) {
             storage.removeOpenTabId();
         }
+    }
+
+    /** Test seam: replaces how the session reaches storage and where its listing pages go. */
+    public void useTestAccess(TerminalAccess access, Consumer<RemoteTerminalSyncPayload> sender) {
+        this.access = access;
+        this.sender = sender;
+    }
+
+    // ----- C2S messages of the native container channel, also built by tests -----
+
+    public static CompoundTag openMessage(long token) {
+        CompoundTag data = sessionMessage(OPEN);
+        data.putLong("token", token);
+        return data;
+    }
+
+    public static CompoundTag closeMessage() {
+        return sessionMessage(CLOSE);
+    }
+
+    public static CompoundTag clickMessage(long serial, TerminalAction action) {
+        CompoundTag data = sessionMessage(CLICK);
+        data.putLong("serial", serial);
+        data.putInt("action", action.ordinal());
+        return data;
+    }
+
+    public static CompoundTag settingsMessage(RemoteTerminalSettings settings) {
+        CompoundTag data = new CompoundTag();
+        data.put(SETTINGS, settings.toTag());
+        return data;
+    }
+
+    private static CompoundTag sessionMessage(String type) {
+        CompoundTag data = new CompoundTag();
+        data.putString(SESSION, type);
+        return data;
     }
 
     @Override
@@ -130,21 +169,26 @@ public final class RemoteTerminalUpgradeContainer extends LinkedStorageUpgradeCo
         // The serial resolves to this session's exact identity; unknown or stale serials do nothing.
         Optional<TerminalKey> key = tracker.keyFor(serial);
         if (action.extracts() && key.isEmpty()) return;
-        RemoteTerminalService.click(context, upgradeWrapper, action, key, tracker.amountOf(serial));
+        RemoteTerminalService.click(access, context, upgradeWrapper, action, key, tracker.amountOf(serial));
         // Native caches (AE2's cached inventory, Tom's terminal cache) settle at the end of the tick.
         refreshIn = 1;
     }
 
-    /** Drives open sessions; a closed tab costs one menu lookup per player tick and no network access. */
+    /**
+     * Drives open sessions; without one this costs a pass over the menu's few upgrade containers and no network access.
+     * The container is visited even when its tab is no longer open, because the client's close message arrives after
+     * Sophisticated has already switched tabs and is then rejected: the tick is what ends such a session.
+     */
     public static void onPlayerTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer serverPlayer
-                && serverPlayer.containerMenu instanceof StorageContainerMenuBase<?> menu
-                && menu.getOpenContainer().orElse(null) instanceof RemoteTerminalUpgradeContainer container) {
-            container.serverTick(serverPlayer);
+                && serverPlayer.containerMenu instanceof StorageContainerMenuBase<?> menu) {
+            for (var upgrade : menu.getUpgradeContainers().values()) {
+                if (upgrade instanceof RemoteTerminalUpgradeContainer terminal) terminal.serverTick(serverPlayer);
+            }
         }
     }
 
-    /** Called from the server player tick only while this container is the open tab. */
+    /** Called from the server player tick; ends the session as soon as this container stops being the open tab. */
     public void serverTick(ServerPlayer serverPlayer) {
         if (serverSession == 0) return;
         Optional<UpgradeOperationContext> context = UpgradeOperationContext.fromCurrentMenu(serverPlayer, this);
@@ -179,7 +223,7 @@ public final class RemoteTerminalUpgradeContainer extends LinkedStorageUpgradeCo
             shiftTarget = Optional.empty();
             Optional<UpgradeOperationContext> context = UpgradeOperationContext.fromCurrentMenu(serverPlayer, this);
             if (context.isPresent()) {
-                shiftTarget = StorageAdapterRegistry.connect(serverPlayer, getEndpoint(), context.get().source(),
+                shiftTarget = access.connect(serverPlayer, getEndpoint(), context.get().source(),
                         StorageOperation.INSERT).target();
             }
         }
@@ -216,9 +260,9 @@ public final class RemoteTerminalUpgradeContainer extends LinkedStorageUpgradeCo
             flags |= RemoteTerminalSyncPayload.FLAG_DISABLED;
             status = StorageConnection.Status.UNAVAILABLE.ordinal();
         } else {
-            StorageConnection extract = StorageAdapterRegistry.connect(serverPlayer, getEndpoint(), context.source(),
+            StorageConnection extract = access.connect(serverPlayer, getEndpoint(), context.source(),
                     StorageOperation.EXTRACT);
-            StorageConnection insert = StorageAdapterRegistry.connect(serverPlayer, getEndpoint(), context.source(),
+            StorageConnection insert = access.connect(serverPlayer, getEndpoint(), context.source(),
                     StorageOperation.INSERT);
             if (extract.target().isPresent()) flags |= RemoteTerminalSyncPayload.FLAG_EXTRACT;
             if (insert.target().isPresent()) flags |= RemoteTerminalSyncPayload.FLAG_INSERT;
@@ -252,19 +296,34 @@ public final class RemoteTerminalUpgradeContainer extends LinkedStorageUpgradeCo
         int index = 0;
         do {
             page.clear();
+            int bytes = 0;
             while (index < upserts.size() && page.size() < RemoteTerminalSyncPayload.MAX_ENTRIES) {
-                var upsert = upserts.get(index++);
-                page.add(new RemoteTerminalSyncPayload.Entry(upsert.serial(), upsert.amount(),
-                        upsert.isNew() ? upsert.key().exemplar() : ItemStack.EMPTY));
+                var upsert = upserts.get(index);
+                var entry = new RemoteTerminalSyncPayload.Entry(upsert.serial(), upsert.amount(),
+                        upsert.isNew() ? upsert.key().exemplar() : ItemStack.EMPTY);
+                int size = RemoteTerminalSyncPayload.encodedSize(serverPlayer.registryAccess(), entry);
+                if (size > RemoteTerminalSyncPayload.MAX_ENTRY_BYTES) {
+                    // A stack this large cannot travel in one packet; the grid simply does not show it.
+                    index++;
+                    continue;
+                }
+                if (!page.isEmpty() && bytes + size > RemoteTerminalSyncPayload.MAX_PAGE_BYTES) break;
+                page.add(entry);
+                bytes += size;
+                index++;
             }
             int removedCount = Math.min(RemoteTerminalSyncPayload.MAX_REMOVED, removed.size() - removedOffset);
             long[] removedPage = new long[removedCount];
             for (int i = 0; i < removedCount; i++) removedPage[i] = removed.get(removedOffset + i);
             removedOffset += removedCount;
-            PacketDistributor.sendToPlayer(serverPlayer, new RemoteTerminalSyncPayload(menuId, getUpgradeContainerId(),
-                    serverSession, first && delta.full(), status, flags, List.copyOf(page), removedPage));
+            sender.accept(new RemoteTerminalSyncPayload(menuId, getUpgradeContainerId(), serverSession,
+                    first && delta.full(), status, flags, List.copyOf(page), removedPage));
             first = false;
         } while (index < upserts.size() || removedOffset < removed.size());
+    }
+
+    private void sendToPlayer(RemoteTerminalSyncPayload payload) {
+        PacketDistributor.sendToPlayer((ServerPlayer) player, payload);
     }
 
     // ----- client side -----
@@ -274,12 +333,7 @@ public final class RemoteTerminalUpgradeContainer extends LinkedStorageUpgradeCo
         repository.clear();
         synced = false;
         long token = clientSession;
-        sendDataToServer(() -> {
-            CompoundTag data = new CompoundTag();
-            data.putString(SESSION, OPEN);
-            data.putLong("token", token);
-            return data;
-        });
+        sendDataToServer(() -> openMessage(token));
     }
 
     public void closeSession() {
@@ -287,22 +341,12 @@ public final class RemoteTerminalUpgradeContainer extends LinkedStorageUpgradeCo
         clientSession = 0;
         repository.clear();
         synced = false;
-        sendDataToServer(() -> {
-            CompoundTag data = new CompoundTag();
-            data.putString(SESSION, CLOSE);
-            return data;
-        });
+        sendDataToServer(RemoteTerminalUpgradeContainer::closeMessage);
     }
 
     public void click(long serial, TerminalAction action) {
         if (clientSession == 0) return;
-        sendDataToServer(() -> {
-            CompoundTag data = new CompoundTag();
-            data.putString(SESSION, CLICK);
-            data.putLong("serial", serial);
-            data.putInt("action", action.ordinal());
-            return data;
-        });
+        sendDataToServer(() -> clickMessage(serial, action));
     }
 
     void receiveSync(RemoteTerminalSyncPayload payload) {
@@ -350,11 +394,6 @@ public final class RemoteTerminalUpgradeContainer extends LinkedStorageUpgradeCo
     public void setSettings(RemoteTerminalSettings settings) {
         // Follow native controls: update the client wrapper before sending the selected value.
         upgradeWrapper.setSettings(settings);
-        CompoundTag tag = settings.toTag();
-        sendDataToServer(() -> {
-            CompoundTag data = new CompoundTag();
-            data.put(SETTINGS, tag);
-            return data;
-        });
+        sendDataToServer(() -> settingsMessage(settings));
     }
 }

@@ -42,6 +42,7 @@ public final class RemoteUpgradeRegistrations {
         register(ModItems.REMOTE_XP_PUMP_UPGRADE.getId(), XP_PUMP);
         register(ModItems.REMOTE_AUTO_SMELTING_UPGRADE.getId(), AUTO_SMELTING);
         register(ModItems.REMOTE_CRAFTING_UPGRADE.getId(), RemoteCraftingUpgradeContainer.TYPE);
+        register(ModItems.REMOTE_TERMINAL_UPGRADE.getId(), RemoteTerminalUpgradeContainer.TYPE);
     }
 
     private static <W extends net.p3pp3rf1y.sophisticatedcore.upgrades.IUpgradeWrapper,

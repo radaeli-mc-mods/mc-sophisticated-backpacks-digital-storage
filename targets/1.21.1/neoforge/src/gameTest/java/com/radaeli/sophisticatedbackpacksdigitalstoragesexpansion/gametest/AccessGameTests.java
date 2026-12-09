@@ -22,6 +22,8 @@ public final class AccessGameTests {
     }
     private void register(RegisterGameTestsEvent event) {
         event.register(AccessGameTests.class);
+        event.register(TerminalGameTests.class);
+        event.register(TerminalNetworkGameTests.class);
         if (ModList.get().isLoaded("integrateddynamics") && ModList.get().isLoaded("integratedtunnels")) {
             // Enable native energy before constructing networks so their observer can initialize
             // normally. Changing it only during an assertion leaves the energy index cold.

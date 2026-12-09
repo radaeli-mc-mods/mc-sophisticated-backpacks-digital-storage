@@ -29,5 +29,8 @@ public final class SophisticatedBackpacksDigitalStoragesExpansion {
         RemoteRestockUpgradeRegistration.registerContainer();
         RemoteUpgradeRegistrations.registerContainers();
         NeoForge.EVENT_BUS.addListener(EndpointLinkHandler::onRightClickBlock);
+        // P06 exception: the Remote Terminal listing is the only other S2C payload of this target.
+        modEventBus.addListener(com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteTerminalSyncPayload::register);
+        NeoForge.EVENT_BUS.addListener(com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteTerminalUpgradeContainer::onPlayerTick);
     }
 }

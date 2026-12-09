@@ -10,8 +10,9 @@ from upgrade_visuals import UPGRADES, Upgrade
 
 MOD_ID = "sophisticated_backpacks_digital_storages_expansion"
 # Design key -> backend id stored in the link, in the order of the item's "network" property.
-# Upgrades not yet ported to every target; others are exported everywhere.
-TARGETS = {"terminal": {"1.21.1"}}
+# Upgrades not ported to every target; others are exported everywhere. The Remote Terminal ships on all three
+# (Forge 1.20.1 reuses the 1.21.1 resources through prepareSharedForgeResources).
+TARGETS = {"terminal": {"1.21.1", "1.20.1", "26.1.2"}}
 BACKENDS = {"ae2": "ae2", "rs": "refinedstorage", "tss": "toms_storage", "scc": "scc", "integrateddynamics": "integrateddynamics"}
 
 

@@ -65,12 +65,13 @@ public final class SccStorageAdapter implements StorageAdapter {
             else stock.keySet().forEach(key -> types.add(key.item()));
             List<StoredItemAmount> result = new ArrayList<>();
             for (Item type : types) {
+                int firstOfType = result.size();
                 List<ItemStack> candidates = new ArrayList<>(network.find(type, matches, Integer.MAX_VALUE));
                 ItemStack plain = new ItemStack(type);
                 if (matches.test(plain) && (right == null ? stock.getOrDefault(StackKey.of(plain), 0L) > 0 : network.free(StackKey.of(plain)) > 0)) candidates.add(plain);
                 for (ItemStack candidate : candidates) {
                     if (candidate.isEmpty() || !matches.test(candidate)
-                            || result.stream().anyMatch(value -> ItemStack.isSameItemSameComponents(value.exemplar(), candidate))) continue;
+                            || result.subList(firstOfType, result.size()).stream().anyMatch(value -> ItemStack.isSameItemSameComponents(value.exemplar(), candidate))) continue;
                     if (right == null) {
                         result.add(new StoredItemAmount(candidate.copyWithCount(1), 1));
                         if (needed == 1) return List.copyOf(result);

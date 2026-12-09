@@ -65,12 +65,13 @@ public final class SccStorageAdapter implements StorageAdapter {
             else stock.keySet().forEach(key -> types.add(key.item()));
             List<StoredItemAmount> result = new ArrayList<>();
             for (Item type : types) {
+                int firstOfType = result.size();
                 List<ItemStack> candidates = new ArrayList<>(network.find(type, matches, Integer.MAX_VALUE));
                 ItemStack plain = new ItemStack(type);
                 if (matches.test(plain) && (right == null ? stock.getOrDefault(StackKey.of(plain), 0L) > 0 : network.free(StackKey.of(plain)) > 0)) candidates.add(plain);
                 for (ItemStack candidate : candidates) {
                     if (candidate.isEmpty() || !matches.test(candidate)
-                            || result.stream().anyMatch(value -> ItemStack.isSameItemSameComponents(value.exemplar(), candidate))) continue;
+                            || result.subList(firstOfType, result.size()).stream().anyMatch(value -> ItemStack.isSameItemSameComponents(value.exemplar(), candidate))) continue;
                     if (right == null) {
                         result.add(new StoredItemAmount(candidate.copyWithCount(1), 1));
                         if (needed == 1) return List.copyOf(result);
@@ -84,28 +85,6 @@ public final class SccStorageAdapter implements StorageAdapter {
             }
             return List.copyOf(result);
         }
-        /**
-         * SCC terminals read {@code NetworkView.stock}: swept at most once per game tick and re-sorted only when the
-         * stock version moves. Fluids, chemicals, souls and source entries are not items and are skipped.
-         */
-        @Override
-        public List<com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.terminal.TerminalSyncTracker.Stock<TerminalKey>>
-                terminalStocks(ServerPlayer player) {
-            var resolved = view(player, null);
-            if (resolved.isEmpty()) return List.of();
-            NetworkView network = resolved.get();
-            var entries = network.withoutGhosts(network.stock(network.level().getGameTime(), false).sorted());
-            var stocks = new ArrayList<com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.terminal
-                    .TerminalSyncTracker.Stock<TerminalKey>>(entries.size());
-            for (var entry : entries) {
-                if (entry.count() <= 0 || entry.item() == null || entry.isFluid() || entry.isChemical()
-                        || entry.isSoul() || entry.isSource()) continue;
-                stocks.add(new com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.terminal.TerminalSyncTracker
-                        .Stock<>(new SccKey(entry.item()), entry.count()));
-            }
-            return stocks;
-        }
-
         public int simulateInsert(ItemStack stack, ServerPlayer player) {
             return stack.getCount() - view(player, SccSecurity.Right.PUT)
                     .map(network -> SccNetwork.insert(network, stack.copy(), true)).orElse(stack).getCount();
@@ -140,11 +119,4 @@ public final class SccStorageAdapter implements StorageAdapter {
         }
     }
 
-    /** SCC interns its stack keys; equality covers the item and the variant data. */
-    private record SccKey(de.scc.calculator.calc.StackKey key) implements TerminalKey {
-        @Override
-        public ItemStack exemplar() {
-            return key.stack(1).copyWithCount(1);
-        }
-    }
 }
