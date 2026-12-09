@@ -62,11 +62,11 @@ A descrição abaixo usa o NeoForge 1.21.1 como referência; as diferenças dos 
   - `CompactAmount`: formatação compacta e exata.
 - **Item e receita ([P06](../UPGRADES.md#P06), [P07](../UPGRADES.md#P07)):**
   - `RemoteTerminalUpgradeItem` estende `LinkedStorageUpgradeItem`, limite 1. Como não há upgrade nativo correspondente, não há conflito com upgrade Sophisticated.
-  - Receita `minecraft:crafting_shaped`, **exceção deliberada ao padrão P07** (balanceamento de 2026-12-09): olho do ender, bastão do End, diamante, terminal, comparador de redstone e lingote de netherite.
+  - Receita `minecraft:crafting_shaped`, **exceção deliberada ao padrão P07** (balanceamento de 2026-12-09): olho do ender, bastão do End, lingote de netherite, terminal, comparador de redstone e upgrade base do Sophisticated (`sophisticatedbackpacks:upgrade_base`).
     ```
-    Olho do Ender | Bastão do End     | Olho do Ender
-    Diamante      | Terminal (tag)    | Diamante
-    Comparador    | Lingote Netherite | Comparador
+    Olho do Ender     | Bastão do End | Olho do Ender
+    Lingote Netherite | Terminal (tag) | Lingote Netherite
+    Comparador        | Upgrade Base   | Comparador
     ```
   - O terminal central é a tag `sophisticated_backpacks_digital_storages_expansion:remote_terminal_sources`, com entradas opcionais (`required: false`) para a receita carregar sem os mods ausentes: AE2 `ae2:wireless_terminal`, Tom's `toms_storage:adv_wireless_terminal` (`ts.adv_wireless_terminal` no 1.20.1, ajustado no `processResources` do Forge), Integrated Terminals `integratedterminals:part_terminal_storage`, SCC `scc:wall_terminal` (Terminal Panel; sem release 1.20.1) e RS `refinedstorage:wireless_grid`. Qualquer um serve, independente do backend vinculado depois.
   - Validação em jogo pendente: receita carregando com subconjuntos de mods e aceitando cada terminal.
