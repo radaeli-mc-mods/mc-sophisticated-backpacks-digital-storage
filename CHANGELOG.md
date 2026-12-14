@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.11.0-beta.1] - 2026-12-14
+
+### Added
+
+- Added the Remote Battery Upgrade - Charge FE items in your equipment, inventory, or backpack using energy from the linked network (including Applied Flux and Refined Types stored energy) or the backpack's native battery.
+
 ## [0.10.0] - 2026-12-09
 
 ### Added
