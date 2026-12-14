@@ -48,5 +48,19 @@
     "url": "https://cdn.modrinth.com/data/Ck4E7v7R/versions/Vvte0XiA/guideme-26.1.14-beta.jar",
     "sha256": "28887ce18eddd4107722899248ae36cea31fba4696522563703ecf093a42b4a3",
     "version": "26.1.14-beta"
+  },
+  {
+    "id": "appflux",
+    "file": "AppliedFlux-26.1-1.0.1-neoforge.jar",
+    "url": "https://cdn.modrinth.com/data/oMgZ004U/versions/yrw1WDVE/AppliedFlux-26.1-1.0.1-neoforge.jar",
+    "sha256": "e0bccc01c61ad7177a94202d8c402fe5ff1d502b6f935b7d88a41e6155a674ba",
+    "version": "26.1-1.0.1"
+  },
+  {
+    "id": "refinedtypes",
+    "file": "refined-types-26.1.2-1.0.3.jar",
+    "url": "https://cdn.modrinth.com/data/WvQIise1/versions/ZsAzcCIu/refined-types-26.1.2-1.0.3.jar",
+    "sha256": "d3a84b3f5502dbfe317c97cd5f3ac7ef788c066b4b8e82dc215a3cb31607c36e",
+    "version": "26.1.2-1.0.3"
   }
 ]

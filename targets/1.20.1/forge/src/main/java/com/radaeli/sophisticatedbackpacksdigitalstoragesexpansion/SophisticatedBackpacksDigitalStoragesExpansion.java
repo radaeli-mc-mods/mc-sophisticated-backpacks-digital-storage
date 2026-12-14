@@ -21,6 +21,7 @@ public final class SophisticatedBackpacksDigitalStoragesExpansion {
 
     public SophisticatedBackpacksDigitalStoragesExpansion() {
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, CraftingClientConfig.SPEC);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.config.RemoteBatteryConfig.SPEC);
         var modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
         ModItems.ITEMS.register(modEventBus);
         ModCreativeTabs.TABS.register(modEventBus);

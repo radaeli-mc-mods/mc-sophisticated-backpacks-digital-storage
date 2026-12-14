@@ -387,4 +387,29 @@ public final class IntegratedResourceGameTests {
             h.succeed();
         });
     }
+    /** A partly charged battery (below the 20% reserve) is stored energy and must charge items (BATTERY.md §3). */
+    @GameTest(template = "empty", templateNamespace = "digitalstorage_tests", timeoutTicks = 200)
+    public static void energystoredbattery(GameTestHelper h) {
+        BlockPos omni = IntegratedAccessGameTests.network(h, 1);
+        h.getLevel().setBlockAndUpdate(omni.below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        BlockPos batteryPos = omni.east().below();
+        h.getLevel().setBlockAndUpdate(batteryPos, org.cyclops.integrateddynamics.RegistryEntries.BLOCK_ENERGY_BATTERY.defaultBlockState());
+        var battery = (org.cyclops.integrateddynamics.blockentity.BlockEntityEnergyBattery) h.getLevel().getBlockEntity(batteryPos);
+        battery.setEnergyStored(100_000);
+        var player = IntegratedAccessGameTests.player(h);
+        IntegratedAccessGameTests.whenReady(h, omni, player, () -> {
+            var endpoint = new StorageEndpoint("integrateddynamics", h.getLevel().dimension(), omni);
+            var connection = EnergyStorageAdapterRegistry.connect(player, endpoint, SourceLocation.carriedBy(player));
+            h.assertTrue(connection.status() == EnergyStorageConnection.Status.CONNECTED, "Energy endpoint not connected");
+            var target = connection.target().orElseThrow();
+            h.assertTrue(target.capacity(player) == 0L && target.extract(1_000, true, player) == 0L,
+                    "Integrated energy must not count as reserve-protected network power");
+            long before = battery.getEnergyStored();
+            h.assertTrue(target.extractStored(1_000, true, player) == 1_000L, "Stored battery energy not visible");
+            h.assertTrue(target.extractStored(1_000, false, player) == 1_000L, "Stored battery energy not drawn");
+            h.assertTrue(battery.getEnergyStored() <= before - 1_000L, "Battery did not lose the drawn energy");
+            h.assertTrue(target.insertStored(1_000, false, player) == 1_000L, "Surplus did not return to the battery");
+            h.succeed();
+        });
+    }
 }

@@ -22,6 +22,7 @@ public final class SophisticatedBackpacksDigitalStoragesExpansion {
     public SophisticatedBackpacksDigitalStoragesExpansion(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener(com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.CraftingCatalogPayload::register);
         modContainer.registerConfig(ModConfig.Type.CLIENT, CraftingClientConfig.SPEC);
+        modContainer.registerConfig(ModConfig.Type.SERVER, com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.config.RemoteBatteryConfig.SPEC);
         ModItems.ITEMS.register(modEventBus);
         ModCreativeTabs.TABS.register(modEventBus);
         ModRecipes.SERIALIZERS.register(modEventBus);

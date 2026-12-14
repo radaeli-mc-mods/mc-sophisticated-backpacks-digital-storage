@@ -1,6 +1,6 @@
 # Remote Battery / Charger — plano de implementação
 
-> **Tema:** [Complementos Sophisticated](../COMPLEMENTOS.md) · **Estado:** proposto (não implementado)
+> **Tema:** [Complementos Sophisticated](../COMPLEMENTOS.md) · **Estado:** promovido para plano oficial em [docs/upgrades/BATTERY.md](../../upgrades/BATTERY.md) (decisões D1–D7 aprovadas em 2026-12-09: coexistência com o Battery nativo, sem slots da mochila, AE2 e SCC suportados, canal de energia do Integrated Dynamics, piso anti-apagão por configuração, aba enxuta e Curios fora da v1)
 
 ## 1. Objetivo e comportamento
 
