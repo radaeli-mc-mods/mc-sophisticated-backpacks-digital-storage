@@ -25,6 +25,7 @@ Player guides: [Linking upgrades](player/linking.md), [Filters and source priori
 - [XP Pump](upgrades/XP_PUMP.md) — transferência de experiência como fluido e reparo com Mending.
 - [Auto-Smelting](upgrades/AUTO_SMELTING.md) — fundição na mochila com combustível e saída pela rede.
 - [Crafting](upgrades/CRAFTING.md) — bancada com busca de ingredientes na rede e na mochila.
+- [Remote Battery](upgrades/BATTERY.md) — recarga FE de equipamento, inventário e mochila com energia da rede e da bateria nativa.
 - [Remote Terminal](upgrades/TERMINAL.md) — painel de busca e transferência da rede vinculada (Forge 1.20.1, NeoForge 1.21.1 e 26.1.2).
 
 - [SCC integration](integrations/SCC.md) — audited APIs, implementation phases and pending runtime matrix.

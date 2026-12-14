@@ -108,6 +108,9 @@ dependencies {
         if (profile != 'legacy' && id in profiles[profile]) testRuntimeOnly dependency
     }
     if (providers.gradleProperty('sccTests').isPresent()) testRuntimeOnly backends.scc
+    // Energy-storage addons: compiled against, never loaded unless the player installs them (BATTERY.md §3).
+    compileOnly 'maven.modrinth:appflux:4x40hq9D'
+    compileOnly 'maven.modrinth:refined-types:9afxScxr'
     compileOnly 'org.appliedenergistics:guideme:21.1.1:api'
     if ('ae2' in profiles[profile]) localRuntime 'org.appliedenergistics:guideme:21.1.1'
     if (profile != 'legacy' && 'ae2' in profiles[profile]) testRuntimeOnly 'org.appliedenergistics:guideme:21.1.1'

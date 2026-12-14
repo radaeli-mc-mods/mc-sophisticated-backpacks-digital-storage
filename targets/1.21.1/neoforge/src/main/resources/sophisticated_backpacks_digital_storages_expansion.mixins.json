@@ -9,6 +9,7 @@
     "MagnetUpgradeWrapperAccessor",
     "ItemEntityPickupDelayAccessor",
     "BackpackFluidCapabilityMixin",
+    "BackpackEnergyCapabilityMixin",
     "AlchemyDefinitionsAccessor",
     "StorageContainerQuickMoveMixin"
   ],

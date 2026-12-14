@@ -88,9 +88,12 @@ public final class UpgradeNetworkGameTests {
                 Map.entry("selectivequeries", IntegratedResourceGameTests::selectivequeries),
                 Map.entry("serviceconservation", IntegratedResourceGameTests::serviceconservation),
                 Map.entry("restockbatches", IntegratedResourceGameTests::restockbatches),
-                Map.entry("cachedbackpackguard", IntegratedResourceGameTests::cachedbackpackguard));
+                Map.entry("cachedbackpackguard", IntegratedResourceGameTests::cachedbackpackguard),
+                Map.entry("energystoredbattery", IntegratedResourceGameTests::energystoredbattery));
             integrated.forEach((name, function) -> tests.put("integrated_"+name, FUNCTIONS.register("integrated_"+name, () -> function)));
         }
+        // Remote Battery (BATTERY.md §3): energy kept in Refined Types storage on a real network.
+        if (expectedBackends().contains("refinedstorage")) tests.put("battery_stored_refinedstorage", FUNCTIONS.register("battery_stored_refinedstorage", () -> BatteryNetworkGameTests::refinedTypesStoredEnergy));
         FUNCTIONS.register(bus);
         bus.addListener(this::registerTests);
     }
@@ -112,7 +115,7 @@ public final class UpgradeNetworkGameTests {
         helper.assertTrue(ModList.get().isLoaded("sophisticatedcore") && ModList.get().isLoaded("sophisticatedbackpacks"), "Required Sophisticated mods were not loaded");
         helper.assertTrue(ModList.get().isLoaded("guideme") == expectedBackends().contains("ae2"), "Unexpected GuideME profile");
         for (String backend : BACKENDS) helper.assertTrue(ModList.get().isLoaded(backend) == (expectedBackends().contains(backend) || (backend.equals("integrateddynamics") && System.getProperty("digitalstorage.backendProfile").equals("dynamics"))), "Unexpected mod profile: " + backend);
-        helper.assertTrue(ModItems.ITEMS.getEntries().size() == 12, "Expected all twelve upgrades");
+        helper.assertTrue(ModItems.ITEMS.getEntries().size() == 13, "Expected all thirteen upgrades");
         helper.succeed();
     }
     private void run(GameTestHelper helper, String backend, String upgrade, boolean backpackFirst) {

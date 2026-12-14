@@ -141,5 +141,16 @@
   "message.sophisticated_backpacks_digital_storages_expansion.terminal.network_full": "The linked network cannot accept this item.",
   "message.sophisticated_backpacks_digital_storages_expansion.terminal.destination_full": "No room for this item.",
   "message.sophisticated_backpacks_digital_storages_expansion.terminal.no_insert": "This network does not accept items from here.",
-  "message.sophisticated_backpacks_digital_storages_expansion.terminal.no_extract": "Items cannot be taken from this network here."
+  "message.sophisticated_backpacks_digital_storages_expansion.terminal.no_extract": "Items cannot be taken from this network here.",
+  "item.sophisticated_backpacks_digital_storages_expansion.remote_battery_upgrade": "Remote Battery Upgrade",
+  "item.sophisticated_backpacks_digital_storages_expansion.remote_battery_upgrade.tooltip": "Charges FE items in your equipment, inventory or backpack with energy from the linked network or the backpack battery. Tom's Simple Storage does not support energy.",
+  "upgrade.sophisticated_backpacks_digital_storages_expansion.remote_battery_upgrade": "Remote Battery Upgrade",
+  "upgrade.sophisticated_backpacks_digital_storages_expansion.remote_battery_upgrade.tooltip": "Charges FE items in your equipment, inventory or backpack with energy from the linked network or the backpack battery. Tom's Simple Storage does not support energy.",
+  "gui.sophisticated_backpacks_digital_storages_expansion.remote_battery.charge_equipment": "Charge hands and armor",
+  "gui.sophisticated_backpacks_digital_storages_expansion.remote_battery.do_not_charge_equipment": "Do not charge hands and armor",
+  "gui.sophisticated_backpacks_digital_storages_expansion.remote_battery.charge_inventory": "Charge player inventory",
+  "gui.sophisticated_backpacks_digital_storages_expansion.remote_battery.do_not_charge_inventory": "Do not charge player inventory",
+  "gui.sophisticated_backpacks_digital_storages_expansion.remote_battery.charge_backpack": "Charge items in this backpack",
+  "gui.sophisticated_backpacks_digital_storages_expansion.remote_battery.do_not_charge_backpack": "Do not charge items in this backpack",
+  "message.sophisticated_backpacks_digital_storages_expansion.unsupported_energy": "This network does not support energy."
 }

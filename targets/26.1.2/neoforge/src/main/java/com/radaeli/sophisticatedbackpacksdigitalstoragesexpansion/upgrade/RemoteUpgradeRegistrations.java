@@ -24,6 +24,8 @@ public final class RemoteUpgradeRegistrations {
             new UpgradeContainerType<>(RemotePumpUpgradeContainer::new);
     public static final UpgradeContainerType<RemoteXpPumpUpgradeWrapper, RemoteXpPumpUpgradeContainer> XP_PUMP =
             new UpgradeContainerType<>(RemoteXpPumpUpgradeContainer::new);
+    public static final UpgradeContainerType<RemoteBatteryUpgradeWrapper, RemoteBatteryUpgradeContainer> BATTERY =
+            new UpgradeContainerType<>(RemoteBatteryUpgradeContainer::new);
 
     public static final UpgradeContainerType<RemoteAutoSmeltingUpgradeWrapper,
             AutoCookingUpgradeContainer<SmeltingRecipe, RemoteAutoSmeltingUpgradeWrapper>> AUTO_SMELTING =
@@ -40,6 +42,7 @@ public final class RemoteUpgradeRegistrations {
         register(ModItems.REMOTE_ALCHEMY_UPGRADE.getId(), ALCHEMY);
         register(ModItems.REMOTE_PUMP_UPGRADE.getId(), PUMP);
         register(ModItems.REMOTE_XP_PUMP_UPGRADE.getId(), XP_PUMP);
+        register(ModItems.REMOTE_BATTERY_UPGRADE.getId(), BATTERY);
         register(ModItems.REMOTE_AUTO_SMELTING_UPGRADE.getId(), AUTO_SMELTING);
         register(ModItems.REMOTE_CRAFTING_UPGRADE.getId(), RemoteCraftingUpgradeContainer.TYPE);
         register(ModItems.REMOTE_TERMINAL_UPGRADE.getId(), RemoteTerminalUpgradeContainer.TYPE);

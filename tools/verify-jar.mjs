@@ -84,7 +84,7 @@ if (integratedSupported) {
 }
 const stripKey = backend => backend === 'integrateddynamics' ? 'id' : backend;
 // Remote Terminal ships on every target; 26.1.2 verifies it with the full linked-state/animation checks below.
-const upgradeNames = ['deposit','restock','pickup','magnet','refill','feeding','alchemy','pump','xp_pump','auto_smelting','crafting'];
+const upgradeNames = ['deposit','restock','pickup','magnet','refill','feeding','alchemy','pump','xp_pump','battery','auto_smelting','crafting'];
 if (minecraft === '26.1.2') upgradeNames.push('terminal');
 for (const upgrade of upgradeNames) {
   const item = `remote_${upgrade}_upgrade`;
@@ -129,7 +129,7 @@ if (minecraft !== '26.1.2') {
 }
 assert(entries.has(packagePath + 'upgrade/RemoteTerminalUpgradeContainer.class'), 'Missing Remote Terminal container');
 const mixins = JSON.parse(read(`${modId}.mixins.json`));
-for (const name of ['PickupContextMixin','MagnetUpgradeWrapperAccessor','ItemEntityPickupDelayAccessor','BackpackFluidCapabilityMixin','AlchemyDefinitionsAccessor']) {
+for (const name of ['PickupContextMixin','MagnetUpgradeWrapperAccessor','ItemEntityPickupDelayAccessor','BackpackFluidCapabilityMixin','BackpackEnergyCapabilityMixin','AlchemyDefinitionsAccessor']) {
   assert(mixins.mixins.includes(name), `Missing Mixin: ${name}`);
   assert(entries.has(packagePath + 'mixin/' + name + '.class'), `Missing Mixin class: ${name}`);
 }
@@ -138,4 +138,4 @@ assert(mixins.mixins.includes('StorageContainerQuickMoveMixin'), 'Missing Mixin:
 assert(entries.has(packagePath + 'mixin/StorageContainerQuickMoveMixin.class'), 'Missing Mixin class: StorageContainerQuickMoveMixin');
 assert((mixins.client ?? []).includes('client.' + terminalClientMixin), `Missing client Mixin: ${terminalClientMixin}`);
 assert(entries.has(packagePath + 'mixin/client/' + terminalClientMixin + '.class'), `Missing client Mixin class: ${terminalClientMixin}`);
-console.log(`Verified ${loader} ${minecraft}: twelve upgrades, resources, metadata, bytecode and packaging`);
+console.log(`Verified ${loader} ${minecraft}: ${upgradeNames.length} upgrades, resources, metadata, bytecode and packaging`);

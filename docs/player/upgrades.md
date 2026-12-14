@@ -1,6 +1,6 @@
 # Upgrade catalog
 
-All eleven upgrades use the same item-linking system and can connect to AE2, Refined Storage, Tom's Simple Storage, or Integrated Dynamics with Integrated Tunnels on all three supported targets. SCC 1.5.3+ is supported on NeoForge 1.21.1; use SCC 1.6.5 on NeoForge 26.1.2.
+All twelve upgrades use the same item-linking system and can connect to AE2, Refined Storage, Tom's Simple Storage, or Integrated Dynamics with Integrated Tunnels on all three supported targets. SCC 1.5.3+ is supported on NeoForge 1.21.1; use SCC 1.6.5 on NeoForge 26.1.2.
 
 | Icon | Upgrade | Function |
 | --- | --- | --- |
@@ -13,9 +13,28 @@ All eleven upgrades use the same item-linking system and can connect to AE2, Ref
 | <img src="https://raw.githubusercontent.com/radaelilucca/mc-sophisticated-backpacks-digital-storage/main/docs/gallery/upgrades/remote_alchemy_upgrade.png" alt="Remote Alchemy" width="32"> | Remote Alchemy | Automatically use configured consumables when each filter slot's condition is met. |
 | <img src="https://raw.githubusercontent.com/radaelilucca/mc-sophisticated-backpacks-digital-storage/main/docs/gallery/upgrades/remote_pump_upgrade.png" alt="Remote Pump" width="32"> | Remote Pump | Transfer filtered fluids between the backpack tank or network and containers, nearby fluid handlers, or world fluids. Tom's Simple Storage is item-only. |
 | <img src="https://raw.githubusercontent.com/radaelilucca/mc-sophisticated-backpacks-digital-storage/main/docs/gallery/upgrades/remote_xp_pump_upgrade.png" alt="Remote XP Pump" width="32"> | Remote XP Pump | Store and retrieve player XP as fluid using the linked network or backpack tank, and repair Mending items. Tom's Simple Storage does not support fluid transfers. |
+| <img src="https://raw.githubusercontent.com/radaelilucca/mc-sophisticated-backpacks-digital-storage/main/docs/gallery/upgrades/remote_battery_upgrade.png" alt="Remote Battery" width="32"> | Remote Battery | Charge FE items in your hands, armor, inventory or backpack with energy from the linked network or the backpack's Battery Upgrade. Tom's Simple Storage does not support energy. |
 | <img src="https://raw.githubusercontent.com/radaelilucca/mc-sophisticated-backpacks-digital-storage/main/docs/gallery/upgrades/remote_auto_smelting_upgrade.png" alt="Remote Auto-Smelting" width="32"> | Remote Auto-Smelting | Smelt items from the backpack, fetch fuel from the backpack or network, and send the results to either one. |
 
 | <img src="https://raw.githubusercontent.com/radaelilucca/mc-sophisticated-backpacks-digital-storage/main/docs/gallery/upgrades/remote_crafting_upgrade.png" alt="Remote Crafting" width="32"> | Remote Crafting | Choose a recipe and fetch missing ingredients from the backpack and linked network, preserving occupied slots. |
+
+## Remote Battery
+
+Craft it from Sophisticated's Battery Upgrade. It can share a backpack with a Battery Upgrade and takes no inventory columns; a backpack holds one Remote Battery.
+
+1. Install it in the backpack and [link it](linking.md) to your network.
+2. Use the three toggles to choose what is charged: **hands and armor** (on by default), **player inventory** (on by default) and **items in this backpack** (off by default).
+3. Choose **Linked network first** (default) or **Backpack first**. The backpack source is a Battery Upgrade installed in the same backpack; whatever the first source cannot cover comes from the other.
+
+It charges items that accept Forge Energy (FE), at the same rate as the backpack's Battery Upgrade, while a player carries the backpack. Only single items are charged, never stacks or other backpacks. A placed backpack does not charge anything.
+
+The network's own power always keeps 20% of its capacity, so charging never leaves the network without power; server administrators can change this share with `remoteBattery.networkReserveRatio` in the server configuration. Stored energy has no reserve and can be used up completely. Energy stored in the network comes first, before the network's own power:
+
+- **AE2:** with Applied Flux installed, FE in FE storage cells and in energy blocks reached through storage buses is used first. After that, the network's own power is used, converted at 1 AE = 2 FE.
+- **Refined Storage (1.21.1 and 26.1.2):** with Refined Types installed, FE in energy disks, energy storage blocks and energy blocks reached through external storage is used first. After that, the controller's energy is used.
+- **Integrated Dynamics:** batteries and Integrated Tunnels energy interfaces on the network are all stored energy. FE and RF are the same unit, so no conversion is needed.
+
+Tom's Simple Storage has no energy, so a Remote Battery linked to it pauses and shows a message in its tab.
 
 ## Remote Auto-Smelting
 

@@ -6,9 +6,9 @@ def profile = providers.gradleProperty('backendProfile').getOrElse('none')
 def integratedBase = ['cyclopscore', 'commoncapabilities', 'integrateddynamics']
 def integratedMin = integratedBase + ['integratedtunnels']
 def integratedFull = integratedMin + ['integratedterminals', 'integratedcrafting']
-def profiles = ['none': [], 'dynamics': integratedBase, 'integrated': integratedMin, 'terminals': integratedMin + ['integratedterminals'], 'full': integratedFull, 'ae2': ['ae2'], 'rs': ['refinedstorage'],
+def profiles = ['none': [], 'dynamics': integratedBase, 'integrated': integratedMin, 'terminals': integratedMin + ['integratedterminals'], 'full': integratedFull, 'ae2': ['ae2'], 'rs': ['refinedstorage', 'refinedtypes'],
                 'toms': ['toms_storage'], 'scc': ['scc'],
-                'all': ['ae2', 'refinedstorage', 'toms_storage', 'scc'] + integratedFull]
+                'all': ['ae2', 'refinedstorage', 'refinedtypes', 'toms_storage', 'scc'] + integratedFull]
 if (!profiles.containsKey(profile)) throw new GradleException("Unknown backendProfile: ${profile}")
 ext.backendProfile = profile
 def required = ['sophisticatedcore', 'sophisticatedbackpacks']

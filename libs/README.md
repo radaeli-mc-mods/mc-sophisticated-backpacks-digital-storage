@@ -4,7 +4,8 @@ Cada versão tem seu próprio build e dependências fixadas. Nenhum mod de stora
 
 - Forge 1.20.1: coordenadas imutáveis em `targets/1.20.1/forge/build.gradle`.
 - NeoForge 1.21.1: coordenadas em `targets/1.21.1/neoforge/build.gradle`, mais SCC 1.5.3 versionado e validado por SHA-256.
-- NeoForge 26.1.2: arquivos, URLs imutáveis e SHA-256 em `targets/26.1.2/dependencies.lock.json`. Core 1.5.34.2469, Backpacks 3.26.20.2250, AE2 26.1.13-beta, RS 3.2.1, Tom's 2.10.3, SCC 1.6.5 e GuideME 26.1.14-beta.
+- NeoForge 26.1.2: arquivos, URLs imutáveis e SHA-256 em `targets/26.1.2/dependencies.lock.json`. Core 1.5.34.2469, Backpacks 3.26.20.2250, AE2 26.1.13-beta, RS 3.2.1, Tom's 2.10.3, SCC 1.6.5, GuideME 26.1.14-beta e os addons de energia do Remote Battery, Applied Flux 26.1-1.0.1 e Refined Types 26.1.2-1.0.3.
+- Addons de energia em 1.20.1 e 1.21.1: Applied Flux (1.20 1.3.7, 1.21 2.1.5) e Refined Types (1.21.1 0.3.2), por coordenadas Modrinth imutáveis, somente para compilação.
 
 ## Target 26.1.2
 
@@ -12,7 +13,7 @@ Os arquivos ficam em `libs/26.1.2`. O build verifica hashes antes de compilar e 
 
 SCC 1.6.5 é versionado com sua licença MIT em `26.1.2/SCC-LICENSE`, conforme o modelo de SCC 1.5.3. Os demais JARs são ignorados pelo Git e obtidos das origens do manifesto.
 
-Perfis de runtime/testes: `none` (padrão), `ae2`, `rs`, `toms`, `scc`, `all`. Core/Backpacks são obrigatórios; GuideME é instalado com AE2. Todos os backends estão disponíveis para compilar, mas somente os selecionados entram no runtime.
+Perfis de runtime/testes: `none` (padrão), `ae2`, `rs`, `toms`, `scc`, `all`. `rs` e `all` também carregam o Refined Types; o Applied Flux não entra em perfil, porque exige a biblioteca `glodium`. Core/Backpacks são obrigatórios; GuideME é instalado com AE2. Todos os backends estão disponíveis para compilar, mas somente os selecionados entram no runtime.
 
 A auditoria usa JARs exatos, `javap` e fontes geradas localmente. Código de terceiros decompilado permanece em diretórios ignorados de build e não é distribuído.
 

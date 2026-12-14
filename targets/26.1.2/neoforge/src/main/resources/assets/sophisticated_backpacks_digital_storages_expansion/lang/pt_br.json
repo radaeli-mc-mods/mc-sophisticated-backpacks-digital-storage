@@ -143,5 +143,16 @@
   "message.sophisticated_backpacks_digital_storages_expansion.terminal.network_full": "A rede vinculada não aceita este item.",
   "message.sophisticated_backpacks_digital_storages_expansion.terminal.destination_full": "Sem espaço para este item.",
   "message.sophisticated_backpacks_digital_storages_expansion.terminal.no_insert": "Esta rede não aceita itens daqui.",
-  "message.sophisticated_backpacks_digital_storages_expansion.terminal.no_extract": "Não é possível retirar itens desta rede daqui."
+  "message.sophisticated_backpacks_digital_storages_expansion.terminal.no_extract": "Não é possível retirar itens desta rede daqui.",
+  "item.sophisticated_backpacks_digital_storages_expansion.remote_battery_upgrade": "Upgrade de bateria remota",
+  "item.sophisticated_backpacks_digital_storages_expansion.remote_battery_upgrade.tooltip": "Carrega itens FE do equipamento, do inventário ou da mochila com energia da rede vinculada ou da bateria da mochila. Tom's Simple Storage não oferece suporte a energia.",
+  "upgrade.sophisticated_backpacks_digital_storages_expansion.remote_battery_upgrade": "Upgrade de bateria remota",
+  "upgrade.sophisticated_backpacks_digital_storages_expansion.remote_battery_upgrade.tooltip": "Carrega itens FE do equipamento, do inventário ou da mochila com energia da rede vinculada ou da bateria da mochila. Tom's Simple Storage não oferece suporte a energia.",
+  "gui.sophisticated_backpacks_digital_storages_expansion.remote_battery.charge_equipment": "Carregar mãos e armadura",
+  "gui.sophisticated_backpacks_digital_storages_expansion.remote_battery.do_not_charge_equipment": "Não carregar mãos e armadura",
+  "gui.sophisticated_backpacks_digital_storages_expansion.remote_battery.charge_inventory": "Carregar inventário do jogador",
+  "gui.sophisticated_backpacks_digital_storages_expansion.remote_battery.do_not_charge_inventory": "Não carregar inventário do jogador",
+  "gui.sophisticated_backpacks_digital_storages_expansion.remote_battery.charge_backpack": "Carregar itens desta mochila",
+  "gui.sophisticated_backpacks_digital_storages_expansion.remote_battery.do_not_charge_backpack": "Não carregar itens desta mochila",
+  "message.sophisticated_backpacks_digital_storages_expansion.unsupported_energy": "Esta rede não suporta energia."
 }

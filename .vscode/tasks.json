@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Digital Storages Expansion: Regenerate Media Kit",
+      "label": "Regenerate Media Kit",
       "type": "process",
       "command": "node",
       "args": [
@@ -21,7 +21,7 @@
       }
     },
     {
-      "label": "Digital Storages Expansion: Build All",
+      "label": "Build All",
       "type": "process",
       "command": "powershell.exe",
       "args": [
@@ -47,7 +47,7 @@
       }
     },
     {
-      "label": "Digital Storages Expansion: Build Forge 1.20.1",
+      "label": "Build Forge 1.20.1",
       "type": "process",
       "command": "powershell.exe",
       "args": [
@@ -73,7 +73,7 @@
       }
     },
     {
-      "label": "Digital Storages Expansion: Verify Forge 1.20.1 Production JAR",
+      "label": "Verify Forge 1.20.1 Production JAR",
       "type": "process",
       "command": "powershell.exe",
       "args": [
@@ -99,7 +99,7 @@
       }
     },
     {
-      "label": "Digital Storages Expansion: Test Forge 1.20.1 Production JAR Verification",
+      "label": "Test Forge 1.20.1 Production JAR Verification",
       "type": "process",
       "command": "powershell.exe",
       "args": [
@@ -125,7 +125,7 @@
       }
     },
     {
-      "label": "Digital Storages Expansion: Build NeoForge 1.21.1",
+      "label": "Build NeoForge 1.21.1",
       "type": "process",
       "command": "powershell.exe",
       "args": [
@@ -151,7 +151,7 @@
       }
     },
     {
-      "label": "Digital Storages Expansion: Run NeoForge 1.21.1 Client",
+      "label": "Run NeoForge 1.21.1 Client",
       "type": "process",
       "command": "powershell.exe",
       "args": [
@@ -178,7 +178,7 @@
       }
     },
     {
-      "label": "Digital Storages Expansion: Run Forge 1.20.1 Client",
+      "label": "Run Forge 1.20.1 Client",
       "type": "process",
       "command": "powershell.exe",
       "args": [
@@ -204,7 +204,7 @@
       }
     },
     {
-      "label": "Digital Storages Expansion: Check All",
+      "label": "Check All",
       "type": "process",
       "command": "powershell.exe",
       "args": [
@@ -230,7 +230,7 @@
       }
     },
     {
-      "label": "Digital Storages Expansion: Build NeoForge 26.1.2",
+      "label": "Build NeoForge 26.1.2",
       "type": "process",
       "command": "powershell.exe",
       "args": [
@@ -256,7 +256,7 @@
       }
     },
     {
-      "label": "Digital Storages Expansion: Verify NeoForge 26.1.2 JAR",
+      "label": "Verify NeoForge 26.1.2 JAR",
       "type": "process",
       "command": "powershell.exe",
       "args": [
@@ -282,7 +282,7 @@
       }
     },
     {
-      "label": "Digital Storages Expansion: Check NeoForge 26.1.2 (All Profiles)",
+      "label": "Check NeoForge 26.1.2 (All Profiles)",
       "type": "process",
       "command": "powershell.exe",
       "args": [
@@ -308,7 +308,7 @@
       }
     },
     {
-      "label": "Digital Storages Expansion: Check NeoForge 26.1.2 (Selected Profile)",
+      "label": "Check NeoForge 26.1.2 (Selected Profile)",
       "type": "process",
       "command": "powershell.exe",
       "args": [
@@ -335,7 +335,7 @@
       }
     },
     {
-      "label": "Digital Storages Expansion: Run NeoForge 26.1.2 Client",
+      "label": "Run NeoForge 26.1.2 Client",
       "type": "process",
       "command": "powershell.exe",
       "args": [
@@ -362,7 +362,7 @@
       }
     },
     {
-      "label": "Digital Storages Expansion: Run NeoForge 26.1.2 Server",
+      "label": "Run NeoForge 26.1.2 Server",
       "type": "process",
       "command": "powershell.exe",
       "args": [
@@ -389,7 +389,7 @@
       }
     },
     {
-      "label": "Digital Storages Expansion: Run NeoForge 26.1.2 GameTests",
+      "label": "Run NeoForge 26.1.2 GameTests",
       "type": "process",
       "command": "powershell.exe",
       "args": [
@@ -416,7 +416,7 @@
       }
     },
     {
-      "label": "Digital Storages Expansion: Run NeoForge 26.1.2 Restart Tests",
+      "label": "Run NeoForge 26.1.2 Restart Tests",
       "type": "process",
       "command": "powershell.exe",
       "args": [
@@ -443,7 +443,7 @@
       }
     },
     {
-      "label": "Digital Storages Expansion: 1.21.1 Check Profile",
+      "label": "1.21.1 Check Profile",
       "type": "process",
       "command": "powershell.exe",
       "args": [
@@ -462,7 +462,7 @@
       "problemMatcher": "$gradle"
     },
     {
-      "label": "Digital Storages Expansion: 1.21.1 Client Profile",
+      "label": "1.21.1 Client Profile",
       "type": "process",
       "command": "powershell.exe",
       "args": [
@@ -481,7 +481,7 @@
       "problemMatcher": "$gradle"
     },
     {
-      "label": "Digital Storages Expansion: 1.21.1 Server Profile",
+      "label": "1.21.1 Server Profile",
       "type": "process",
       "command": "powershell.exe",
       "args": [
@@ -500,7 +500,7 @@
       "problemMatcher": "$gradle"
     },
     {
-      "label": "Digital Storages Expansion: Run NeoForge 26.1.2 Client (Integrated)",
+      "label": "Run NeoForge 26.1.2 Client (Integrated)",
       "type": "process",
       "command": "powershell.exe",
       "args": [

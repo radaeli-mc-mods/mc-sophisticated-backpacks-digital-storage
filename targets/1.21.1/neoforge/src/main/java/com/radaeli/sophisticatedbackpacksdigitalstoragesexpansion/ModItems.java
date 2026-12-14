@@ -39,6 +39,10 @@ public final class ModItems {
     public static final DeferredItem<RemoteXpPumpUpgradeItem> REMOTE_XP_PUMP_UPGRADE = ITEMS.register(
             "remote_xp_pump_upgrade", () -> new RemoteXpPumpUpgradeItem(
                     () -> net.p3pp3rf1y.sophisticatedbackpacks.init.ModItems.XP_PUMP_UPGRADE.get().getXpPumpUpgradeConfig()));
+    public static final DeferredItem<com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteBatteryUpgradeItem>
+            REMOTE_BATTERY_UPGRADE = ITEMS.register("remote_battery_upgrade", () ->
+                    new com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteBatteryUpgradeItem(
+                    () -> net.p3pp3rf1y.sophisticatedbackpacks.init.ModItems.BATTERY_UPGRADE.get().getBatteryUpgradeConfig()));
     public static final DeferredItem<RemoteAutoSmeltingUpgradeItem> REMOTE_AUTO_SMELTING_UPGRADE = ITEMS.register(
             "remote_auto_smelting_upgrade", () -> new RemoteAutoSmeltingUpgradeItem(
                     () -> net.p3pp3rf1y.sophisticatedbackpacks.init.ModItems.AUTO_SMELTING_UPGRADE.get().getAutoCookingUpgradeConfig()));

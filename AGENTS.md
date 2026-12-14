@@ -25,6 +25,7 @@ Antes de editar código:
 | Auto-Smelting / Fundição automática | [AUTO_SMELTING.md](docs/upgrades/AUTO_SMELTING.md) |
 | Crafting remoto | [CRAFTING.md](docs/upgrades/CRAFTING.md) |
 | Remote Terminal / Terminal remoto | [TERMINAL.md](docs/upgrades/TERMINAL.md) |
+| Remote Battery / Carregador remoto | [BATTERY.md](docs/upgrades/BATTERY.md) |
 
 Para mudanças compartilhadas, ler também os planos das funções afetadas. Para uma função nova, definir seu plano individual, referenciar as premissas base e incluí-lo no catálogo e no índice antes de implementar.
 

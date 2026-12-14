@@ -27,6 +27,7 @@ Todos os IDs de itens e receitas usam o namespace `sophisticated_backpacks_digit
 | XP Pump | `remote_xp_pump_upgrade` | Sim | Sim | Incompatível com fluidos | [XP Pump](upgrades/XP_PUMP.md) |
 | Auto-Smelting | `remote_auto_smelting_upgrade` | Sim | Sim | Sim | [Auto-Smelting](upgrades/AUTO_SMELTING.md) |
 | Crafting | `remote_crafting_upgrade` | Sim | Sim | Sim | [Crafting](upgrades/CRAFTING.md) |
+| Remote Battery | `remote_battery_upgrade` | Sim | Sim | Incompatível com energia | [Battery](upgrades/BATTERY.md) |
 | Remote Terminal | `remote_terminal_upgrade` | Sim | Sim | Sim | [Terminal](upgrades/TERMINAL.md) — Forge 1.20.1, NeoForge 1.21.1 e 26.1.2 |
 
 “Sim” expressa o suporte planejado, não aprovação antecipada dos testes. Tom’s pode ser vinculado ao Pump e ao XP Pump, mas o item informa incompatibilidade e não executa a função.
