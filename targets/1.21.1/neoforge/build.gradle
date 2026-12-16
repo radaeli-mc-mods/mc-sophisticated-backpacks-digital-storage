@@ -68,6 +68,7 @@ configurations {
 apply from: rootProject.file('../../gradle/verify-integrated-dependencies.gradle')
 
 def profile = providers.gradleProperty('backendProfile').getOrElse('legacy')
+def runClientRequested = gradle.startParameter.taskNames.any { it.endsWith(':runClient') || it == 'runClient' }
 def integratedBase = ['cyclopscore', 'commoncapabilities', 'integrateddynamics']
 def integratedMin = integratedBase + ['integratedtunnels']
 def profiles = [none: [], dynamics: integratedBase, integrated: integratedMin,
@@ -112,9 +113,9 @@ dependencies {
     compileOnly 'maven.modrinth:appflux:4x40hq9D'
     compileOnly 'maven.modrinth:refined-types:9afxScxr'
     compileOnly 'org.appliedenergistics:guideme:21.1.1:api'
-    // Infinity boosters: AE is compiled against; RS needs no code here. Loaded only with -PinfinityBoosters.
+    // Infinity boosters: AE is compiled against; RS needs no code here. Run clients load them; -PinfinityBoosters adds them to other runs.
     compileOnly 'maven.modrinth:aeinfinitybooster:o6wxxkpj'
-    if (providers.gradleProperty('infinityBoosters').isPresent()) {
+    if (runClientRequested || providers.gradleProperty('infinityBoosters').isPresent()) {
         if ('ae2' in profiles[profile]) localRuntime 'maven.modrinth:aeinfinitybooster:o6wxxkpj'
         if ('refinedstorage' in profiles[profile]) localRuntime 'maven.modrinth:rsinfinitybooster:NBulw2vg'
     }
