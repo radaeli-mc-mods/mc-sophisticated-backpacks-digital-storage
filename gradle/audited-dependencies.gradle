@@ -51,5 +51,10 @@ dependencies {
         localRuntime files(paths.guideme)
         testRuntimeOnly files(paths.guideme)
     }
+    // Manual in-game validation only: outside the profiles so tests never load the boosters.
+    if (providers.gradleProperty('infinityBoosters').isPresent()) {
+        if ('ae2' in profiles[profile]) localRuntime files(paths.aeinfinitybooster)
+        if ('refinedstorage' in profiles[profile]) localRuntime files(paths.rsinfinitybooster)
+    }
 }
 tasks.withType(JavaCompile).configureEach { dependsOn 'verifyAuditedDependencies', 'verifyIntegratedDependencies' }

@@ -38,6 +38,7 @@ Player guides: [Linking upgrades](player/linking.md), [Filters and source priori
 - [Integrated Dynamics — porte Forge da fase 10](integrations/INTEGRATED_DYNAMICS_PHASE_10.md) — adaptadores 1.20.1, dependências fixadas, compilação e evidência histórica, complementadas pela auditoria atual.
 
 - [Integrated Dynamics — port NeoForge 26.1.2](integrations/INTEGRATED_DYNAMICS_26_1_2.md)
+- [Infinity Boosters (AE2 e RS)](integrations/INFINITY_BOOSTERS.md) — implementado, aguardando validação in-game: alcance ilimitado e entre dimensões via cards na rede (P01, P03, P11, P12).
 
 ## Roadmap de evolução (planos propostos)
 

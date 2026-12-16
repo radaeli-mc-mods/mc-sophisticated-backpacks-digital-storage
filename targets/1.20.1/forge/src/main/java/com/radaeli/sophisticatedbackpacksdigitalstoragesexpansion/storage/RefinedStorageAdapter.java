@@ -4,10 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import com.refinedmods.refinedstorage.api.network.IWirelessTransmitter;
 import com.refinedmods.refinedstorage.api.network.INetwork;
 import com.refinedmods.refinedstorage.api.network.security.Permission;
-import com.refinedmods.refinedstorage.api.network.node.INetworkNode;
 import com.refinedmods.refinedstorage.api.util.Action;
 import com.refinedmods.refinedstorage.blockentity.ControllerBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -51,16 +49,7 @@ public final class RefinedStorageAdapter implements StorageAdapter {
             if (network == null) return false;
             Permission permission = operation == StorageOperation.INSERT ? Permission.INSERT : Permission.EXTRACT;
             if (!network.getSecurityManager().hasPermission(permission, player)) return false;
-            long rangeSquared;
-            for (var entry : network.getNodeGraph().all()) {
-                INetworkNode node = entry.getNode();
-                if (!(node instanceof IWirelessTransmitter transmitter) || !node.isActive()
-                        || !transmitter.getDimension().equals(source.dimension())) continue;
-                rangeSquared = (long) transmitter.getRange() * transmitter.getRange();
-                if (transmitter.getOrigin().distToCenterSqr(source.position().x(), source.position().y(), source.position().z())
-                        < rangeSquared) return true;
-            }
-            return false;
+            return RefinedStorageWirelessReach.reachable(network, source);
         }
 
         @Override

@@ -178,8 +178,8 @@ O cliente iniciou com os três backends opcionais carregados e entrou no mundo c
 
 | Backend | Regra mantida | Particularidade |
 | --- | --- | --- |
-| AE2 | Access point vinculado, nó ativo, energia e alcance nativo. Inserção com a identidade do jogador. | O storage é consultado novamente ao simular e inserir. |
-| RS | Controller, permissão `INSERT` e `NetworkItemPlayerValidator` nativo para a posição da origem. | O controller resolve a rede atual; rede offline não é apresentada como bloco removido. |
+| AE2 | Access point vinculado, nó ativo, energia e alcance nativo. Com AE Infinity Booster, o card do access point vinculado ou de outro access point ativo da grid libera distância (e dimensão, no Dimension Card). Inserção com a identidade do jogador. | O storage é consultado novamente ao simular e inserir. |
+| RS | Controller, permissão `INSERT` e `NetworkItemPlayerValidator` nativo para a posição da origem. No Forge 1.20.1 (RS 1.12.4), transmissor ativo da rede na dimensão da origem para itens, fluidos e energia; o Dimension Card do RS Infinity Booster dispensa a checagem. | O controller resolve a rede atual; rede offline não é apresentada como bloco removido. |
 | Tom’s | `StorageTerminalBlockEntity.canInteractWith(player, false)`, incluindo terminal sem fio, alcance, dimensão e beacon. | A API de alcance é centrada no jogador. Para a lista de itens, usa-se `NetworkInventory` e seu tracker, evitando o cache assíncrono da GUI do terminal. A inserção pelo terminal não tem simulação pública; a estimativa oferece a quantidade e o motor recupera a sobra real. |
 
 A posição comum da origem é o bloco da mochila colocada, a entidade quando fornecida pelo menu, ou o jogador para uma mochila carregada. O Tom’s continua usando sua validação nativa centrada no jogador; uma validação nativa de posição arbitrária precisa de investigação própria. Não alterar temporariamente a posição do jogador nem duplicar regras de beacon para contornar essa limitação.

@@ -71,6 +71,9 @@ def profileClientFiles = ['sophisticated-core-e0UoBJSs.jar', 'sophisticated-back
 if ('ae2' in profiles[backendProfile]) profileClientFiles += ['ae2-jYgSnxye.jar', 'guideme-20.1.7.jar']
 if ('refinedstorage' in profiles[backendProfile]) profileClientFiles += ['refined-storage-ZITLFjjf.jar']
 if ('toms_storage' in profiles[backendProfile]) profileClientFiles += ['toms-storage-XELeoPjZ.jar']
+// Manual in-game validation only; automated checks never pass this property.
+def infinityBoosters = providers.gradleProperty('infinityBoosters').isPresent()
+if (infinityBoosters && 'refinedstorage' in profiles[backendProfile]) profileClientFiles += ['rsinfinitybooster-A8nPq92k.jar']
 
 legacyForge {
     version = "${forge_minecraft_version}-${forge_version}"
@@ -117,6 +120,11 @@ dependencies {
     modCompileOnly 'maven.modrinth:toms-storage:XELeoPjZ'
     // Applied Flux FE cells: compiled against, never loaded unless the player installs it (BATTERY.md §3).
     modCompileOnly 'maven.modrinth:appflux:cAcdjzEn'
+    // Infinity boosters: compiled against; only RS is loaded here, with -PinfinityBoosters.
+    // The AE one ships no refmap, so it cannot start in a Mojang-mapped dev runtime.
+    modCompileOnly 'maven.modrinth:aeinfinitybooster:vBYlXz92'
+    modCompileOnly 'maven.modrinth:rsinfinitybooster:A8nPq92k'
+    if (infinityBoosters && 'refinedstorage' in profiles[backendProfile]) modRuntimeOnly 'maven.modrinth:rsinfinitybooster:A8nPq92k'
     modRuntimeOnly 'maven.modrinth:sophisticated-core:e0UoBJSs'
     modRuntimeOnly 'maven.modrinth:sophisticated-backpacks:X7q2xTaV'
     // The selected profile applies to clients, dedicated servers and tests.
@@ -179,6 +187,8 @@ tasks.register('prepareForgeClientMods', Copy) {
                 '../../../runs/1.20.1/forge-client/mods/ae2-jYgSnxye.jar',
                 '../../../runs/1.20.1/forge-client/mods/refined-storage-ZITLFjjf.jar',
                 '../../../runs/1.20.1/forge-client/mods/toms-storage-XELeoPjZ.jar',
+                '../../../runs/1.20.1/forge-client/mods/aeinfinitybooster-vBYlXz92.jar',
+                '../../../runs/1.20.1/forge-client/mods/rsinfinitybooster-A8nPq92k.jar',
                 '../../../runs/1.20.1/forge-client/mods/CyclopsCore-1.20.1-1.22.5.jar',
                 '../../../runs/1.20.1/forge-client/mods/CommonCapabilities-1.20.1-2.9.11.jar',
                 '../../../runs/1.20.1/forge-client/mods/IntegratedDynamics-1.20.1-1.31.4.jar',

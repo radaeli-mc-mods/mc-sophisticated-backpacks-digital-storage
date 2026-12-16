@@ -56,15 +56,7 @@ public final class Ae2StorageAdapter implements StorageAdapter {
 
         @Override
         public boolean isReachable(ServerPlayer player, SourceLocation source) {
-            if (!source.dimension().equals(endpoint.dimension()) || !accessPoint.isActive()
-                    || accessPoint.getActionableNode() == null || !accessPoint.getActionableNode().isActive()) {
-                return false;
-            }
-            IGrid grid = accessPoint.getGrid();
-            if (grid == null || !grid.getEnergyService().isNetworkPowered()) return false;
-            double range = accessPoint.getRange();
-            net.minecraft.world.phys.Vec3 target = net.minecraft.world.phys.Vec3.atCenterOf(accessPoint.getLocation().getPos());
-            return source.position().distanceToSqr(target) <= range * range;
+            return Ae2WirelessReach.reachable(accessPoint, source);
         }
 
         @Override

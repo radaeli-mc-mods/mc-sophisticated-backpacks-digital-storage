@@ -67,6 +67,8 @@ Respeitar energia, cobertura, dimensão, disponibilidade e permissões nativas e
 
 AE2 usa o access point vinculado; RS usa o controller e seus validadores; Tom’s usa terminal e `canInteractWith(player, false)`. A API do Tom’s é centrada no jogador: não prometer validação de uma posição arbitrária da mochila colocada. Ver [limitações atuais](ARCHITECTURE.md).
 
+**Adendo de 2026-12-16 (Infinity Boosters, D1 aprovada pelo CTO):** com o AE Infinity Booster instalado, o card de qualquer access point ativo da grid vinculada vale para a rede; o alcance finito continua só no access point vinculado. O addon segue sem criar alcance próprio nem carregar chunks: apenas reconhece os cards do booster. Ver [plano](integrations/INFINITY_BOOSTERS.md).
+
 <a id="P04"></a>
 ### P04 — Contexto e autoridade
 

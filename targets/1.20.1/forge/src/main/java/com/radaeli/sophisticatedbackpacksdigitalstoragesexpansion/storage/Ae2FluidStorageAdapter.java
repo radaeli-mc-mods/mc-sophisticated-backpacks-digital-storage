@@ -16,7 +16,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.fluids.FluidStack;
 
 /** Fluid adapter for the AE2 version pinned by P01. AE2 stores fluids in mB. */
@@ -46,17 +45,7 @@ public final class Ae2FluidStorageAdapter implements FluidStorageAdapter {
 
         @Override
         public boolean isReachable(ServerPlayer player, SourceLocation source, FluidStorageAccess access) {
-            if (!source.dimension().equals(endpoint.dimension()) || !accessPoint.isActive()
-                    || accessPoint.getActionableNode() == null || !accessPoint.getActionableNode().isActive()) {
-                return false;
-            }
-            IGrid grid = accessPoint.getGrid();
-            if (grid == null || !grid.getEnergyService().isNetworkPowered()) {
-                return false;
-            }
-            double range = accessPoint.getRange();
-            Vec3 target = Vec3.atCenterOf(accessPoint.getLocation().getPos());
-            return source.position().distanceToSqr(target) <= range * range;
+            return Ae2WirelessReach.reachable(accessPoint, source);
         }
 
         @Override
