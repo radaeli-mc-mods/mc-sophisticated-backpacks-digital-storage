@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Added live connection diagnostics to remote upgrade tabs: a status dot shows whether the link works or why it does not, the Remote Terminal explains the failure, and the client option `[diagnostics] showTabStatusBadge` hides the dot.
+
 ## [0.11.0-beta.1] - 2026-12-14
 
 ### Added

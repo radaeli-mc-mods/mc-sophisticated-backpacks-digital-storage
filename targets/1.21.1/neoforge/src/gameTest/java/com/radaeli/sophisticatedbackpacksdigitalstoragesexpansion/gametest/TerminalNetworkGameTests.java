@@ -144,7 +144,7 @@ public final class TerminalNetworkGameTests {
         terminal.tick();
     }
 
-    private static boolean ready(GameTestHelper helper, String backend, ServerPlayer player, StorageEndpoint endpoint) {
+    static boolean ready(GameTestHelper helper, String backend, ServerPlayer player, StorageEndpoint endpoint) {
         if (backend.equals("toms_storage") && ((com.tom.storagemod.block.entity.InventoryConnectorBlockEntity)
                 helper.getLevel().getBlockEntity(endpoint.pos().north())).getUsage().all() == 0) return false;
         power(helper, backend, endpoint.pos());
@@ -160,14 +160,14 @@ public final class TerminalNetworkGameTests {
                 .target().orElseThrow(() -> new IllegalStateException("Network unavailable: " + backend));
     }
 
-    private static void power(GameTestHelper helper, String backend, BlockPos endpoint) {
+    static void power(GameTestHelper helper, String backend, BlockPos endpoint) {
         if (backend.equals("scc")) {
             ((de.scc.calculator.network.CalculatorControllerBlockEntity) helper.getLevel().getBlockEntity(endpoint.east()))
                     .acceptFromNetwork(Integer.MAX_VALUE, false);
         }
     }
 
-    private static void build(GameTestHelper helper, String backend, BlockPos origin) {
+    static void build(GameTestHelper helper, String backend, BlockPos origin) {
         switch (backend) {
             case "ae2" -> {
                 place(helper, origin, "ae2:wireless_access_point");

@@ -1,5 +1,10 @@
 package com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade;
 
+import java.util.List;
+import net.minecraft.world.item.ItemStack;
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ConnectionDiagnosticsSource;
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ConnectionDiagnosticsSource.RequiredCheck;
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ConnectionDiagnosticsState;
 import java.util.Optional;
 
 import net.minecraft.nbt.CompoundTag;
@@ -17,7 +22,8 @@ import net.p3pp3rf1y.sophisticatedcore.upgrades.crafting.CraftingUpgradeWrapper;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.crafting.RecipeTransferRequest;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage.StorageEndpoint;
 
-public final class RemoteCraftingUpgradeContainer extends CraftingUpgradeContainer {
+public final class RemoteCraftingUpgradeContainer extends CraftingUpgradeContainer implements ConnectionDiagnosticsSource {
+    private final ConnectionDiagnosticsState diagnosticsState = new ConnectionDiagnosticsState();
     public static final UpgradeContainerType<CraftingUpgradeWrapper, CraftingUpgradeContainer> TYPE =
             new UpgradeContainerType<>(RemoteCraftingUpgradeContainer::new);
     private static final String RECIPE = "remoteCraftingRecipe";
@@ -78,6 +84,7 @@ public final class RemoteCraftingUpgradeContainer extends CraftingUpgradeContain
         return (RemoteCraftingUpgradeWrapper) getUpgradeWrapper();
     }
 
+    @Override
     public Optional<StorageEndpoint> getEndpoint() {
         return remoteWrapper().getEndpoint();
     }
@@ -201,5 +208,25 @@ public final class RemoteCraftingUpgradeContainer extends CraftingUpgradeContain
 
     private static void feedback(ServerPlayer player, String message, Object... arguments) {
         player.sendSystemMessage(Component.translatable(MESSAGE + message, arguments), true);
+    }
+
+    @Override
+    public List<RequiredCheck> requiredChecks() {
+        return List.of(RequiredCheck.TAKE_ITEMS);
+    }
+
+    @Override
+    public ItemStack upgradeStack() {
+        return remoteWrapper().getUpgradeStack();
+    }
+
+    @Override
+    public boolean isUpgradeEnabled() {
+        return remoteWrapper().isEnabled();
+    }
+
+    @Override
+    public ConnectionDiagnosticsState diagnosticsState() {
+        return diagnosticsState;
     }
 }

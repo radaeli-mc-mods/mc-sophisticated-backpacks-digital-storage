@@ -1,5 +1,6 @@
 package com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage;
 
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ReachFailure;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -64,7 +65,16 @@ public final class IntegratedDynamicsStorageAdapter implements StorageAdapter {
 
         @Override
         public boolean canAccess(ServerPlayer player, SourceLocation source, StorageOperation operation) {
-            return IntegratedDynamicsAccessPolicy.ingredients(player, endpoint, source, IngredientComponent.ITEMSTACK).isPresent();
+            return diagnose(player, source, operation) == ReachFailure.NONE;
+        }
+
+        @Override
+        public ReachFailure diagnose(ServerPlayer player, SourceLocation source, StorageOperation operation) {
+            if (IntegratedDynamicsAccessPolicy.resolve(player, endpoint, source).isEmpty()) {
+                return ReachFailure.NETWORK_OFFLINE;
+            }
+            return IntegratedDynamicsAccessPolicy.ingredients(player, endpoint, source, IngredientComponent.ITEMSTACK)
+                    .isPresent() ? ReachFailure.NONE : ReachFailure.INCOMPATIBLE;
         }
 
         @Override

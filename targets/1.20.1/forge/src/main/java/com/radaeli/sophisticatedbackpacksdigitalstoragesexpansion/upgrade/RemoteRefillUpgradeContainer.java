@@ -1,5 +1,7 @@
 package com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade;
 
+import java.util.List;
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ConnectionDiagnosticsSource.RequiredCheck;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.p3pp3rf1y.sophisticatedbackpacks.upgrades.refill.RefillUpgradeWrapper.TargetSlot;
@@ -56,5 +58,10 @@ public final class RemoteRefillUpgradeContainer
     @Override
     protected void handleAction(String action, UpgradeOperationContext context) {
         // Refill is tick- and block-pick driven; it has no GUI transfer action.
+    }
+
+    @Override
+    public List<RequiredCheck> requiredChecks() {
+        return List.of(RequiredCheck.TAKE_ITEMS);
     }
 }

@@ -1,5 +1,7 @@
 package com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade;
 
+import java.util.List;
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ConnectionDiagnosticsSource.RequiredCheck;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.entity.player.Player;
@@ -119,5 +121,10 @@ public final class RemoteAlchemyUpgradeContainer
     @Override
     protected void handleAction(String action, UpgradeOperationContext context) {
         // Alchemy is automatic and has no manual GUI action.
+    }
+
+    @Override
+    public List<RequiredCheck> requiredChecks() {
+        return List.of(RequiredCheck.TAKE_ITEMS);
     }
 }

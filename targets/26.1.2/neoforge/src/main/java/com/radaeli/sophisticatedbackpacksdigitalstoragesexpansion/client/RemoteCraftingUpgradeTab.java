@@ -38,7 +38,7 @@ final class RemoteCraftingUpgradeTab extends CraftingUpgradeTab {
         remote = (RemoteCraftingUpgradeContainer) container;
         addHideableChild(RemoteSourcePriorityButton.create(new Position(x + 4, y + 139),
                 remote::getSourcePriority, remote::toggleSourcePriority));
-        addHideableChild(LinkedStorageUpgradeTab.connectionLabel(new Position(x + 25, y + 144), remote::getEndpoint));
+        addHideableChild(LinkedStorageUpgradeTab.connectionLabel(new Position(x + 25, y + 144), remote));
         addHideableChild(new Action(new Position(x + 4, y + 158), this::manualControlsLabel,
                 () -> true, this::toggleManualControls));
         chooseRecipeButton = addHideableChildWithoutSizing(new Action(new Position(x + 4, y + 178),

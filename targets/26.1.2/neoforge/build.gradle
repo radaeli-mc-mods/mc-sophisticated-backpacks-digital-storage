@@ -180,6 +180,15 @@ def validateNativeReport = { File report ->
   backends.each { backend -> required += 'terminal_native_' + backend }
   if ('integrateddynamics' in backends) required += ['topology', 'binding', 'unavailable', 'items', 'channelsandlongcounts', 'nativefilters', 'fluidsandcachedguard', 'nativeinterceptors', 'cachedbackpackguard', 'serviceconservation', 'restockbatches', 'selectivequeries', 'positionfailurecleanup', 'feedingcontainerfallback', 'energystoredbattery'].collect { 'integrated_' + it }
   if ('refinedstorage' in backends) required += 'battery_stored_refinedstorage'
+  def diagnostics = ['unlinked', 'backendmissing', 'sendsonlyonchange', 'idlewithoutopentab', 'reopenaftergapresends', 'reopensametickstayssynced']
+  if (backends) diagnostics += ['connected', 'endpointmissing', 'accessdenied', 'chunkunloaded', 'quarantined']
+  backends.each { backend -> diagnostics += 'reachinvariant_' + backend }
+  if ('ae2' in backends) diagnostics += ['ae2outofrange', 'ae2nopower']
+  if ('refinedstorage' in backends) diagnostics += ['rsnopower', 'rspermissiondenied']
+  if ('toms_storage' in backends) diagnostics += ['tomspumpincompatible', 'tomsbatteryincompatible']
+  if ('scc' in backends) diagnostics += ['sccoffline', 'partialinsertonly']
+  if ('integrateddynamics' in backends) diagnostics += ['integratedoffline']
+  required += diagnostics.collect { 'diagnostics_' + it }
  }
  if (names.toSet() != required.collect { 'digitalstorage_tests:' + it }.toSet()) throw new GradleException('Missing required GameTest scenarios: ' + required + '; got ' + names)
  return names.size()

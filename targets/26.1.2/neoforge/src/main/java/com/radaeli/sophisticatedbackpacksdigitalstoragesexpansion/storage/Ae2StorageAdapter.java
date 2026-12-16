@@ -1,5 +1,6 @@
 package com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage;
 
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ReachFailure;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -56,15 +57,22 @@ public final class Ae2StorageAdapter implements StorageAdapter {
 
         @Override
         public boolean isReachable(ServerPlayer player, SourceLocation source) {
-            if (!source.dimension().equals(endpoint.dimension()) || !accessPoint.isActive()
-                    || accessPoint.getActionableNode() == null || !accessPoint.getActionableNode().isActive()) {
-                return false;
-            }
+            return diagnose(player, source, StorageOperation.INSERT) == ReachFailure.NONE;
+        }
+
+        @Override
+        public ReachFailure diagnose(ServerPlayer player, SourceLocation source, StorageOperation operation) {
+            if (!source.dimension().equals(endpoint.dimension())) return ReachFailure.WRONG_DIMENSION;
             IGrid grid = accessPoint.getGrid();
-            if (grid == null || !grid.getEnergyService().isNetworkPowered()) return false;
+            // Power comes first: an unpowered grid also leaves the access point inactive.
+            if (grid != null && !grid.getEnergyService().isNetworkPowered()) return ReachFailure.NO_POWER;
+            if (grid == null || !accessPoint.isActive() || accessPoint.getActionableNode() == null
+                    || !accessPoint.getActionableNode().isActive()) {
+                return ReachFailure.NETWORK_OFFLINE;
+            }
             double range = accessPoint.getRange();
             net.minecraft.world.phys.Vec3 target = net.minecraft.world.phys.Vec3.atCenterOf(accessPoint.getLocation().getPos());
-            return source.position().distanceToSqr(target) <= range * range;
+            return source.position().distanceToSqr(target) <= range * range ? ReachFailure.NONE : ReachFailure.OUT_OF_RANGE;
         }
 
         @Override

@@ -1,5 +1,6 @@
 package com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade;
 
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ConnectionDiagnosticsSource.RequiredCheck;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -395,5 +396,10 @@ public final class RemoteTerminalUpgradeContainer extends LinkedStorageUpgradeCo
         // Follow native controls: update the client wrapper before sending the selected value.
         upgradeWrapper.setSettings(settings);
         sendDataToServer(() -> settingsMessage(settings));
+    }
+
+    @Override
+    public List<RequiredCheck> requiredChecks() {
+        return List.of(RequiredCheck.TAKE_ITEMS, RequiredCheck.STORE_ITEMS);
     }
 }

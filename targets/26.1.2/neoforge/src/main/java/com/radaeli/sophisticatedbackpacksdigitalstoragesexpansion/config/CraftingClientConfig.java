@@ -4,16 +4,22 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.crafting.ManualControlsPreference;
 
-/** Client-only configuration shared by the crafting tab and its explicit toggle. */
+/** The client config file: crafting tab controls and connection diagnostics. */
 public final class CraftingClientConfig {
     public static final ModConfigSpec SPEC;
     private static final ModConfigSpec.EnumValue<ManualControlsPreference> MANUAL_CONTROLS;
+
+    static final ModConfigSpec.BooleanValue SHOW_TAB_STATUS_BADGE;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         builder.push("crafting");
         MANUAL_CONTROLS = builder.comment("Controls when the recipe selector and Fetch ingredients button are shown.")
                 .defineEnum("manualControls", ManualControlsPreference.AUTO);
+        builder.pop();
+        builder.push("diagnostics");
+        SHOW_TAB_STATUS_BADGE = builder.comment("Shows the live connection status dot on linked upgrade tabs.")
+                .define("showTabStatusBadge", true);
         builder.pop();
         SPEC = builder.build();
     }

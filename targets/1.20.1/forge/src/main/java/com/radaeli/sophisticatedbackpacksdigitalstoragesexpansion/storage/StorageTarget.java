@@ -4,6 +4,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.IItemHandler;
 import java.util.List;
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ReachFailure;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage.StorageOperation;
 
 public interface StorageTarget {
@@ -43,6 +44,14 @@ public interface StorageTarget {
 
     default boolean canAccess(ServerPlayer player, SourceLocation source, StorageOperation operation) {
         return isReachable(player, source);
+    }
+
+    /**
+     * Reason {@link #canAccess} would refuse, without listing contents or loading chunks. Implementations must return
+     * {@link ReachFailure#NONE} exactly when {@code canAccess} is true.
+     */
+    default ReachFailure diagnose(ServerPlayer player, SourceLocation source, StorageOperation operation) {
+        return canAccess(player, source, operation) ? ReachFailure.NONE : ReachFailure.UNKNOWN;
     }
 
     default List<StoredItemAmount> getAvailableItemAmounts(ServerPlayer player) {

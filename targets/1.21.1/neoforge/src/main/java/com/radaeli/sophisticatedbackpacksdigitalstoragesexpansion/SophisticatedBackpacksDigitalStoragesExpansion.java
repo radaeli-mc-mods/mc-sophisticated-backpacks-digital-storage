@@ -1,5 +1,7 @@
 package com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion;
 
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ConnectionDiagnosticsPayload;
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ConnectionDiagnosticsService;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.ModContainer;
@@ -29,8 +31,10 @@ public final class SophisticatedBackpacksDigitalStoragesExpansion {
         RemoteRestockUpgradeRegistration.registerContainer();
         RemoteUpgradeRegistrations.registerContainers();
         NeoForge.EVENT_BUS.addListener(EndpointLinkHandler::onRightClickBlock);
-        // P06 exception: the Remote Terminal listing is the only S2C payload of this target.
+        // P06 exceptions: the Remote Terminal listing and the connection diagnostics are the S2C payloads of this target.
         modEventBus.addListener(com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteTerminalSyncPayload::register);
         NeoForge.EVENT_BUS.addListener(com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteTerminalUpgradeContainer::onPlayerTick);
+        modEventBus.addListener(ConnectionDiagnosticsPayload::register);
+        NeoForge.EVENT_BUS.addListener(ConnectionDiagnosticsService::onPlayerTick);
     }
 }

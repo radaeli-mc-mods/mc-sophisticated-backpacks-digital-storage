@@ -22,6 +22,7 @@ public final class AccessGameTests {
         event.register(AccessGameTests.class);
         event.register(TerminalGameTests.class);
         event.register(TerminalNetworkGameTests.class);
+        event.register(ConnectionDiagnosticsGameTests.class);
         if (ModList.get().isLoaded("integratedtunnels")) {
             org.cyclops.integrateddynamics.GeneralConfig.energyConsumptionMultiplier = 1;
             event.register(IntegratedAccessGameTests.class);

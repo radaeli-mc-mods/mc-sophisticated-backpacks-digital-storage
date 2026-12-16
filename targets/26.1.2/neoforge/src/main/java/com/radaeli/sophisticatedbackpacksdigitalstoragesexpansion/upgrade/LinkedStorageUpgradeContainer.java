@@ -1,5 +1,8 @@
 package com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade;
 
+import net.minecraft.world.item.ItemStack;
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ConnectionDiagnosticsSource;
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ConnectionDiagnosticsState;
 import java.util.Optional;
 
 import net.minecraft.nbt.CompoundTag;
@@ -13,9 +16,10 @@ import net.p3pp3rf1y.sophisticatedcore.common.gui.UpgradeContainerType;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage.StorageEndpoint;
 
 public abstract class LinkedStorageUpgradeContainer<W extends LinkedStorageUpgradeWrapper<?, ?>,
-        C extends LinkedStorageUpgradeContainer<W, C>> extends UpgradeContainerBase<W, C> {
+        C extends LinkedStorageUpgradeContainer<W, C>> extends UpgradeContainerBase<W, C> implements ConnectionDiagnosticsSource {
     private static final String ACTION = "remoteStorageAction";
     private long lastOperationTick = Long.MIN_VALUE;
+    private final ConnectionDiagnosticsState diagnosticsState = new ConnectionDiagnosticsState();
 
     protected LinkedStorageUpgradeContainer(Player player, int containerId, W wrapper, UpgradeContainerType<W, C> type) {
         super(player, containerId, wrapper, type);
@@ -72,7 +76,23 @@ public abstract class LinkedStorageUpgradeContainer<W extends LinkedStorageUpgra
         });
     }
 
+    @Override
     public final Optional<StorageEndpoint> getEndpoint() {
         return upgradeWrapper.getEndpoint();
+    }
+
+    @Override
+    public final ItemStack upgradeStack() {
+        return upgradeWrapper.getUpgradeStack();
+    }
+
+    @Override
+    public final boolean isUpgradeEnabled() {
+        return upgradeWrapper.isEnabled();
+    }
+
+    @Override
+    public final ConnectionDiagnosticsState diagnosticsState() {
+        return diagnosticsState;
     }
 }

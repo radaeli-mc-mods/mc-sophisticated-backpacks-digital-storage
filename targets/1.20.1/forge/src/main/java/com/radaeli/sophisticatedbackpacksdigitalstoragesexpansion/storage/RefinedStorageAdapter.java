@@ -1,5 +1,6 @@
 package com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage;
 
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ReachFailure;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -47,20 +48,35 @@ public final class RefinedStorageAdapter implements StorageAdapter {
 
         @Override
         public boolean canAccess(ServerPlayer player, SourceLocation source, StorageOperation operation) {
-            INetwork network = network();
-            if (network == null) return false;
+            return diagnose(player, source, operation) == ReachFailure.NONE;
+        }
+
+        /** A stopped RS1 network is out of power when its buffer cannot pay one tick of usage. */
+        @Override
+        public ReachFailure diagnose(ServerPlayer player, SourceLocation source, StorageOperation operation) {
+            INetwork network = controller.getNetwork();
+            if (network == null) return ReachFailure.NETWORK_OFFLINE;
+            if (!network.canRun()) {
+                return network.getEnergyStorage().getEnergyStored() < network.getEnergyUsage()
+                        ? ReachFailure.NO_POWER : ReachFailure.NETWORK_OFFLINE;
+            }
             Permission permission = operation == StorageOperation.INSERT ? Permission.INSERT : Permission.EXTRACT;
-            if (!network.getSecurityManager().hasPermission(permission, player)) return false;
-            long rangeSquared;
+            if (!network.getSecurityManager().hasPermission(permission, player)) return ReachFailure.ACCESS_DENIED;
+            boolean anyActiveTransmitter = false;
+            boolean transmitterInDimension = false;
             for (var entry : network.getNodeGraph().all()) {
                 INetworkNode node = entry.getNode();
-                if (!(node instanceof IWirelessTransmitter transmitter) || !node.isActive()
-                        || !transmitter.getDimension().equals(source.dimension())) continue;
-                rangeSquared = (long) transmitter.getRange() * transmitter.getRange();
+                if (!(node instanceof IWirelessTransmitter transmitter) || !node.isActive()) continue;
+                anyActiveTransmitter = true;
+                if (!transmitter.getDimension().equals(source.dimension())) continue;
+                transmitterInDimension = true;
+                long rangeSquared = (long) transmitter.getRange() * transmitter.getRange();
                 if (transmitter.getOrigin().distToCenterSqr(source.position().x(), source.position().y(), source.position().z())
-                        < rangeSquared) return true;
+                        < rangeSquared) return ReachFailure.NONE;
             }
-            return false;
+            // Without any active transmitter no dimension would work, so that is a range problem, as in RS2.
+            return anyActiveTransmitter && !transmitterInDimension
+                    ? ReachFailure.WRONG_DIMENSION : ReachFailure.OUT_OF_RANGE;
         }
 
         @Override

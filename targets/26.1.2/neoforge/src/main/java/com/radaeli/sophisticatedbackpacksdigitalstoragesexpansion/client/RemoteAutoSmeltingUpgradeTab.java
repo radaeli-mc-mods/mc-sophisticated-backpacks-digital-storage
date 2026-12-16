@@ -43,7 +43,7 @@ public final class RemoteAutoSmeltingUpgradeTab
         addHideableChild(new FuelBatchButton(new Position(x + 25, y + top), remote::getFuelBatch,
                 remote::cycleFuelBatch));
         int connection = top + priority.getHeight() + 4;
-        addHideableChild(LinkedStorageUpgradeTab.connectionLabel(new Position(x + 5, y + connection), remote::getEndpoint));
+        addHideableChild(LinkedStorageUpgradeTab.connectionLabel(new Position(x + 5, y + connection), remote));
         addHideableChild(new PendingLabel(new Position(x + 5, y + connection + 12), remote));
     }
 
