@@ -3,8 +3,6 @@ package com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage;
 import java.util.Optional;
 
 import com.refinedmods.refinedstorage.api.network.INetwork;
-import com.refinedmods.refinedstorage.api.network.IWirelessTransmitter;
-import com.refinedmods.refinedstorage.api.network.node.INetworkNode;
 import com.refinedmods.refinedstorage.api.network.security.Permission;
 import com.refinedmods.refinedstorage.blockentity.ControllerBlockEntity;
 import net.minecraft.server.level.ServerLevel;
@@ -43,22 +41,10 @@ public final class RefinedStorageEnergyStorageAdapter implements EnergyStorageAd
         @Override
         public boolean isReachable(ServerPlayer player, SourceLocation source) {
             INetwork network = network();
-            if (network == null || !source.dimension().equals(endpoint.dimension())
-                    || !network.getSecurityManager().hasPermission(Permission.EXTRACT, player)) {
+            if (network == null || !network.getSecurityManager().hasPermission(Permission.EXTRACT, player)) {
                 return false;
             }
-            for (var entry : network.getNodeGraph().all()) {
-                INetworkNode node = entry.getNode();
-                if (node instanceof IWirelessTransmitter transmitter && node.isActive()
-                        && transmitter.getDimension().equals(source.dimension())) {
-                    long range = transmitter.getRange();
-                    if (transmitter.getOrigin().distToCenterSqr(source.position().x(), source.position().y(),
-                            source.position().z()) < range * range) {
-                        return true;
-                    }
-                }
-            }
-            return false;
+            return RefinedStorageWirelessReach.reachable(network, source);
         }
 
         @Override

@@ -12,7 +12,6 @@ import appeng.api.networking.security.IActionSource;
 import net.neoforged.fml.ModList;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.phys.Vec3;
 
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.energy.EnergyTransferPlanner;
 
@@ -46,16 +45,7 @@ public final class Ae2EnergyStorageAdapter implements EnergyStorageAdapter {
 
         @Override
         public boolean isReachable(ServerPlayer player, SourceLocation source) {
-            if (!source.dimension().equals(endpoint.dimension()) || !accessPoint.isActive()
-                    || accessPoint.getActionableNode() == null || !accessPoint.getActionableNode().isActive()) {
-                return false;
-            }
-            if (energy().isEmpty()) {
-                return false;
-            }
-            double range = accessPoint.getRange();
-            Vec3 target = Vec3.atCenterOf(accessPoint.getLocation().getPos());
-            return source.position().distanceToSqr(target) <= range * range;
+            return Ae2WirelessReach.reachable(accessPoint, source);
         }
 
         @Override

@@ -112,6 +112,12 @@ dependencies {
     compileOnly 'maven.modrinth:appflux:4x40hq9D'
     compileOnly 'maven.modrinth:refined-types:9afxScxr'
     compileOnly 'org.appliedenergistics:guideme:21.1.1:api'
+    // Infinity boosters: AE is compiled against; RS needs no code here. Loaded only with -PinfinityBoosters.
+    compileOnly 'maven.modrinth:aeinfinitybooster:o6wxxkpj'
+    if (providers.gradleProperty('infinityBoosters').isPresent()) {
+        if ('ae2' in profiles[profile]) localRuntime 'maven.modrinth:aeinfinitybooster:o6wxxkpj'
+        if ('refinedstorage' in profiles[profile]) localRuntime 'maven.modrinth:rsinfinitybooster:NBulw2vg'
+    }
     if ('ae2' in profiles[profile]) localRuntime 'org.appliedenergistics:guideme:21.1.1'
     if (profile != 'legacy' && 'ae2' in profiles[profile]) testRuntimeOnly 'org.appliedenergistics:guideme:21.1.1'
     compileOnly files(integratedPaths.values())

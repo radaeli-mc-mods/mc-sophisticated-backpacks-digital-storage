@@ -5,9 +5,7 @@ import java.util.List;
 import java.util.Optional;
 
 import com.refinedmods.refinedstorage.api.network.INetwork;
-import com.refinedmods.refinedstorage.api.network.IWirelessTransmitter;
 import com.refinedmods.refinedstorage.api.network.security.Permission;
-import com.refinedmods.refinedstorage.api.network.node.INetworkNode;
 import com.refinedmods.refinedstorage.api.util.Action;
 import com.refinedmods.refinedstorage.blockentity.ControllerBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -34,21 +32,12 @@ public final class RefinedStorageFluidStorageAdapter implements FluidStorageAdap
 
         @Override public boolean isReachable(ServerPlayer player, SourceLocation source, FluidStorageAccess access) {
             INetwork network = network();
-            if (network == null || !source.dimension().equals(endpoint.dimension())) return false;
+            if (network == null) return false;
             if (access == FluidStorageAccess.INSERT
                     && !network.getSecurityManager().hasPermission(Permission.INSERT, player)) return false;
             if (access == FluidStorageAccess.EXTRACT
                     && !network.getSecurityManager().hasPermission(Permission.EXTRACT, player)) return false;
-            for (var entry : network.getNodeGraph().all()) {
-                INetworkNode node = entry.getNode();
-                if (node instanceof IWirelessTransmitter transmitter && node.isActive()
-                        && transmitter.getDimension().equals(source.dimension())) {
-                    long range = transmitter.getRange();
-                    if (transmitter.getOrigin().distToCenterSqr(source.position().x(), source.position().y(), source.position().z())
-                            < range * range) return true;
-                }
-            }
-            return false;
+            return RefinedStorageWirelessReach.reachable(network, source);
         }
 
         @Override public List<FluidStorageAmount> getAvailableFluids(ServerPlayer player) {

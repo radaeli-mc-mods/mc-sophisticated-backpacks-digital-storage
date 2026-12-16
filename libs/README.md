@@ -7,6 +7,20 @@ Cada versão tem seu próprio build e dependências fixadas. Nenhum mod de stora
 - NeoForge 26.1.2: arquivos, URLs imutáveis e SHA-256 em `targets/26.1.2/dependencies.lock.json`. Core 1.5.34.2469, Backpacks 3.26.20.2250, AE2 26.1.13-beta, RS 3.2.1, Tom's 2.10.3, SCC 1.6.5, GuideME 26.1.14-beta e os addons de energia do Remote Battery, Applied Flux 26.1-1.0.1 e Refined Types 26.1.2-1.0.3.
 - Addons de energia em 1.20.1 e 1.21.1: Applied Flux (1.20 1.3.7, 1.21 2.1.5) e Refined Types (1.21.1 0.3.2), por coordenadas Modrinth imutáveis, somente para compilação.
 
+## Infinity Boosters (opcionais)
+
+AE Infinity Booster 2.1.2 e RS Infinity Booster 2.0.0 nunca entram no JAR do addon nem nos testes automatizados. O RS Infinity Booster não é redistribuído: o JAR fica fora do Git.
+
+| Target | Compilação | Runtime manual (`-PinfinityBoosters`) |
+| :-- | :-- | :-- |
+| 1.20.1 | AE `vBYlXz92`, RS `A8nPq92k` (Modrinth) | só RS `A8nPq92k` (ver nota) |
+| 1.21.1 | AE `o6wxxkpj` (Modrinth) | AE `o6wxxkpj`, RS `NBulw2vg` |
+| 26.1.2 | entradas `aeinfinitybooster` e `rsinfinitybooster` do manifesto | as mesmas |
+
+O runtime só inclui o booster cujo backend está no perfil: AE com `ae2`, RS com `refinedstorage`. Exemplo: `gradlew :neoforge:runClient -PbackendProfile=all -PinfinityBoosters`.
+
+**1.20.1 (2026-12-16):** `aeinfinitybooster-forge-2.1.2+mc1.20.1` não inclui refmap (`MixinWirelessBlockEntityRemove` mira o nome SRG `m_7651_`) e não sobe num runtime de desenvolvimento com nomes Mojang. A validação manual de AE2 + AEIB nesse target é feita numa instância Forge 1.20.1 de produção com o JAR do addon, o AE2 e o AEIB.
+
 ## Target 26.1.2
 
 Os arquivos ficam em `libs/26.1.2`. O build verifica hashes antes de compilar e baixa arquivos ausentes das origens fixadas. Também é possível copiar os JARs auditados para esse diretório; um arquivo diferente será rejeitado. Downloads não é um diretório de dependências do projeto.

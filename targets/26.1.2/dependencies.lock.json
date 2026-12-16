@@ -62,5 +62,19 @@
     "url": "https://cdn.modrinth.com/data/WvQIise1/versions/ZsAzcCIu/refined-types-26.1.2-1.0.3.jar",
     "sha256": "d3a84b3f5502dbfe317c97cd5f3ac7ef788c066b4b8e82dc215a3cb31607c36e",
     "version": "26.1.2-1.0.3"
+  },
+  {
+    "id": "aeinfinitybooster",
+    "file": "aeinfinitybooster-neoforge-2.1.2+mc26.1.2.jar",
+    "url": "https://cdn.modrinth.com/data/VQhDBNs8/versions/16RcW9TO/aeinfinitybooster-neoforge-2.1.2%2Bmc26.1.2.jar",
+    "sha256": "3dcff809222b233967f5ff965bf480a40d51c889720629d7c44a4615bff2be91",
+    "version": "2.1.2+mc26.1.2"
+  },
+  {
+    "id": "rsinfinitybooster",
+    "file": "rsinfinitybooster-neoforge-2.0.0+mc26.1.2.jar",
+    "url": "https://cdn.modrinth.com/data/Sjzdj2cy/versions/teAELCRZ/rsinfinitybooster-neoforge-2.0.0%2Bmc26.1.2.jar",
+    "sha256": "128e1746c63fc73d142a64a6092b784447f1b503e747558a4f16d97694a436cf",
+    "version": "2.0.0+mc26.1.2"
   }
 ]
