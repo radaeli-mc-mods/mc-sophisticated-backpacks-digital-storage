@@ -3,6 +3,7 @@ import java.security.MessageDigest
 
 def audited = new JsonSlurper().parse(rootProject.file('dependencies.lock.json'))
 def profile = providers.gradleProperty('backendProfile').getOrElse('none')
+def runClientRequested = gradle.startParameter.taskNames.any { it.endsWith(':runClient') || it == 'runClient' }
 def integratedBase = ['cyclopscore', 'commoncapabilities', 'integrateddynamics']
 def integratedMin = integratedBase + ['integratedtunnels']
 def integratedFull = integratedMin + ['integratedterminals', 'integratedcrafting']
@@ -51,8 +52,8 @@ dependencies {
         localRuntime files(paths.guideme)
         testRuntimeOnly files(paths.guideme)
     }
-    // Manual in-game validation only: outside the profiles so tests never load the boosters.
-    if (providers.gradleProperty('infinityBoosters').isPresent()) {
+    // Run clients load them; -PinfinityBoosters adds them to other runs. Outside the profiles so tests never load the boosters.
+    if (runClientRequested || providers.gradleProperty('infinityBoosters').isPresent()) {
         if ('ae2' in profiles[profile]) localRuntime files(paths.aeinfinitybooster)
         if ('refinedstorage' in profiles[profile]) localRuntime files(paths.rsinfinitybooster)
     }

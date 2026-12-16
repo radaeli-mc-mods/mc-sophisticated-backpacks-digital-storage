@@ -1,6 +1,6 @@
 # Infinity Boosters (AE2 e Refined Storage) — plano técnico
 
-Estado: **Implementado — aguardando validação in-game** (2026-12-16). Decisões aprovadas pelo CTO em 2026-12-16: D1 = (b), D2 = remover o pré-gate de dimensão, D3 = opt-in `-PinfinityBoosters`. Issue #15. Branch `feat/infinity-booster-support` a partir de `main` @3430062.
+Estado: **Implementado — aguardando validação in-game** (2026-12-16). Decisões aprovadas pelo CTO em 2026-12-16: D1 = (b), D2 = remover o pré-gate de dimensão, D3 = opt-in `-PinfinityBoosters`, depois ampliado pelo pedido do usuário em 2026-12-16: os run clients carregam os boosters por padrão (ver [Dependências](#dependências)). Issue #15. Branch `feat/infinity-booster-support` a partir de `main` @3430062.
 Premissas aplicáveis: P01, P02, P03, P04, P11, P12 ([UPGRADES.md](../UPGRADES.md)).
 
 ## Objetivo
@@ -84,16 +84,17 @@ static boolean covers(Card card, boolean sameDimension, boolean withinNativeRang
 
 ## Dependências (nunca dentro do JAR do addon; sem entrada em `mods.toml`)
 
-| Target | Compile-only | Runtime manual (só com `-PinfinityBoosters`, nunca em testes) |
+| Target | Compile-only | Runtime (run client sempre; demais runs só com `-PinfinityBoosters`; nunca em testes automatizados) |
 | :-- | :-- | :-- |
-| 1.20.1 | `modCompileOnly 'maven.modrinth:aeinfinitybooster:vBYlXz92'`, `modCompileOnly 'maven.modrinth:rsinfinitybooster:A8nPq92k'` | `modRuntimeOnly` só do RS + `rsinfinitybooster-A8nPq92k.jar` em `profileClientFiles` (AE: ver nota abaixo) |
+| 1.20.1 | `modCompileOnly 'maven.modrinth:aeinfinitybooster:vBYlXz92'`, `modCompileOnly 'maven.modrinth:rsinfinitybooster:A8nPq92k'` | só `modRuntimeOnly` do RS + `rsinfinitybooster-A8nPq92k.jar` em `profileClientFiles`. AE: sem runtime (ver nota abaixo) |
 | 1.21.1 | `compileOnly 'maven.modrinth:aeinfinitybooster:o6wxxkpj'` | `localRuntime` de AE `o6wxxkpj` e RS `maven.modrinth:rsinfinitybooster:NBulw2vg` |
 | 26.1.2 | 2 entradas novas em `dependencies.lock.json` (ids `aeinfinitybooster`, `rsinfinitybooster`) — `compileOnly files(paths.values())` já cobre | `localRuntime` das entradas, fora do mapa `profiles` (que também alimenta `testRuntimeOnly`) |
 
 Em cada target, o runtime só inclui o booster do backend presente no perfil ativo (AE com `ae2`, RS com `refinedstorage`).
+Os run clients (`runClient`) carregam esses boosters automaticamente; `gameTest` e `server` não, a menos que `-PinfinityBoosters` seja passado.
+Consequência no 26.1.2: o perfil padrão `none` não tem AE2 nem RS, então o run client não recebe boosters sem `-PbackendProfile=ae2|rs|all`.
 
-**AEIB no 1.20.1 (2026-12-16):** `aeinfinitybooster-forge-2.1.2+mc1.20.1` não inclui refmap (`MixinWirelessBlockEntityRemove` mira o nome SRG
-`m_7651_`) e não sobe num runtime de desenvolvimento com nomes Mojang. Por isso fica só como compile-only; a validação manual de AE2 + AEIB nesse
+**AEIB no 1.20.1 (2026-12-16):** o JAR de `2.1.2 mc1.20.1` (CurseForge, SHA-256 `42EDDDD6C3DC662365DD1A400688C533F5D395859830D1C650038B3C2A3655DC`) não inclui refmap: `aeinfinitybooster.mixins.json` não tem a chave `refmap`, e não há `.refmap.json` no JAR. **Teste em 2026-12-16 (servidor de desenvolvimento 1.20.1, perfil `ae2`, com o JAR ligado, após aceite do EULA pelo usuário):** o mixin `MixinWirelessBlockEntityRemove` falhou com `InvalidInjectionException` (`could not find any targets matching 'm_7651_' ... No refMap loaded`), e o servidor caiu. O AE foi então desligado do run client 1.20.1; só o RS é carregado ali. O JAR continua em `libs/1.20.1` (ignorado pelo Git) caso se obtenha uma versão com refmap. A validação manual de AE2 + AEIB nesse
 target é feita numa instância Forge 1.20.1 de produção com o JAR do addon, o AE2 e o AEIB.
 
 Lock 26.1.2 (versão `2.1.2+mc26.1.2` / `2.0.0+mc26.1.2`):
