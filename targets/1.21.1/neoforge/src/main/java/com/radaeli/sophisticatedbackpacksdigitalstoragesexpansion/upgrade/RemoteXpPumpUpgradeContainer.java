@@ -1,5 +1,7 @@
 package com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade;
 
+import java.util.List;
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ConnectionDiagnosticsSource.RequiredCheck;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -156,5 +158,10 @@ public final class RemoteXpPumpUpgradeContainer
             case ACTION_TAKE_ALL -> XpPumpService.takeAll(upgradeWrapper, context);
             default -> { }
         }
+    }
+
+    @Override
+    public List<RequiredCheck> requiredChecks() {
+        return List.of(RequiredCheck.STORE_FLUIDS, RequiredCheck.TAKE_FLUIDS);
     }
 }

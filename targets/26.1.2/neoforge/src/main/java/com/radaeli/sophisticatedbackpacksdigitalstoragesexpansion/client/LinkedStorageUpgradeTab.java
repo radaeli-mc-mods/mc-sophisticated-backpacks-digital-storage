@@ -1,8 +1,6 @@
 package com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.client;
 
-import java.util.List;
 import java.util.Optional;
-import java.util.function.Supplier;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -15,6 +13,10 @@ import net.p3pp3rf1y.sophisticatedcore.client.gui.controls.WidgetBase;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.utils.Dimension;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.utils.Position;
 
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.config.DiagnosticsClientConfig;
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ConnectionBadgeLayout;
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ConnectionDiagnosticsSource;
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ConnectionStatusPalette;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage.StorageText;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage.StorageEndpoint;
 import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.LinkedStorageUpgradeContainer;
@@ -27,28 +29,22 @@ public abstract class LinkedStorageUpgradeTab<C extends LinkedStorageUpgradeCont
     }
 
     protected final void addConnectionStatus(int offsetX, int offsetY) {
-        addHideableChild(connectionLabel(new Position(x + offsetX, y + offsetY), getContainer()::getEndpoint));
+        addHideableChild(connectionLabel(new Position(x + offsetX, y + offsetY), getContainer()));
     }
 
-    static WidgetBase connectionLabel(Position position, Supplier<Optional<StorageEndpoint>> endpoint) {
-        return new ConnectionLabel(position, () -> endpoint.get()
-                .map(StorageText::summary)
-                .orElseGet(() -> Component.translatable("gui.sophisticated_backpacks_digital_storages_expansion.not_linked")),
-                () -> endpoint.get()
-                        .map(value -> StorageText.endpoint("gui.sophisticated_backpacks_digital_storages_expansion.endpoint", value))
-                        .orElseGet(() -> Component.translatable("item.sophisticated_backpacks_digital_storages_expansion.linked_upgrade.hint")));
+    static WidgetBase connectionLabel(Position position, ConnectionDiagnosticsSource source) {
+        return new ConnectionLabel(position, source);
     }
 
     private static final class ConnectionLabel extends WidgetBase {
-        private final Supplier<Component> textSupplier;
-        private final Supplier<Component> tooltipSupplier;
+        private final ConnectionDiagnosticsSource source;
         private Label label;
         private Component previous;
+        private int previousTextX;
 
-        private ConnectionLabel(Position position, Supplier<Component> textSupplier, Supplier<Component> tooltipSupplier) {
-            super(position, new Dimension(86, 10));
-            this.textSupplier = textSupplier;
-            this.tooltipSupplier = tooltipSupplier;
+        private ConnectionLabel(Position position, ConnectionDiagnosticsSource source) {
+            super(position, new Dimension(ConnectionBadgeLayout.WIDTH, ConnectionBadgeLayout.HEIGHT));
+            this.source = source;
         }
 
         @Override
@@ -57,20 +53,31 @@ public abstract class LinkedStorageUpgradeTab<C extends LinkedStorageUpgradeCont
 
         @Override
         protected void extractWidget(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-            Component current = textSupplier.get();
-            if (!current.equals(previous)) {
+            Optional<StorageEndpoint> endpoint = source.getEndpoint();
+            Component current = endpoint.map(StorageText::summary).orElseGet(
+                    () -> Component.translatable("gui.sophisticated_backpacks_digital_storages_expansion.not_linked"));
+            boolean badge = DiagnosticsClientConfig.showTabStatusBadge();
+            int textX = ConnectionBadgeLayout.textX(badge);
+            if (!current.equals(previous) || textX != previousTextX) {
                 // Replace the native label to avoid MutableComponent's cached visual-order text.
-                label = new Label(new Position(x, y), current, () -> 86);
+                int width = ConnectionBadgeLayout.textWidth(badge);
+                label = new Label(new Position(x + textX, y), current, () -> width);
                 previous = current;
+                previousTextX = textX;
             }
-            label.setPosition(new Position(x, y));
+            label.setPosition(new Position(x + textX, y));
             label.extractRenderState(graphics, mouseX, mouseY, partialTick);
+            if (badge) {
+                StatusDot.draw(graphics, x + ConnectionBadgeLayout.DOT_X, y + ConnectionBadgeLayout.DOT_Y,
+                        ConnectionStatusPalette.color(source.clientDiagnostics().severity(endpoint.isPresent())));
+            }
         }
 
         @Override
         public void extractTooltip(Screen screen, GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
             if (isMouseOver(mouseX, mouseY)) {
-                graphics.setComponentTooltipForNextFrame(Minecraft.getInstance().font, List.of(tooltipSupplier.get()), mouseX, mouseY);
+                graphics.setComponentTooltipForNextFrame(Minecraft.getInstance().font,
+                        ConnectionDiagnosticsText.tooltip(source.getEndpoint(), source.clientDiagnostics()), mouseX, mouseY);
             }
         }
     }

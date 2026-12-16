@@ -16,7 +16,8 @@ tasks.named('runGameTestServer') {
         def required = ['profile', 'terminalsession', 'terminalcursorclicks', 'terminalshifttake', 'terminalshiftrouting',
                 'terminalshiftroutingfallsback', 'terminalpermissionsandcapacity', 'terminalrejectsstalemessages',
                 'terminalrecovery', 'terminalsettings', 'terminalpagingandcodec', 'terminalpagingbysize', 'terminalnativeae2',
-                'terminalnativerefinedstorage', 'terminalnativetoms', 'terminalnativescc', 'terminalnativeintegrated']
+                'terminalnativerefinedstorage', 'terminalnativetoms', 'terminalnativescc', 'terminalnativeintegrated',
+                'diagnosticsunlinked', 'diagnosticsconnected', 'diagnosticsbackendmissing', 'diagnosticsendpointmissing', 'diagnosticsaccessdenied', 'diagnosticschunkunloaded', 'diagnosticspartialinsertonly', 'diagnosticsquarantined', 'diagnosticsintegratedoffline', 'diagnosticstomspumpincompatible', 'diagnosticstomsbatteryincompatible', 'diagnosticssendsonlyonchange', 'diagnosticsidlewithoutopentab', 'diagnosticsreopenaftergapresends', 'diagnosticsreopensametickstayssynced', 'diagnosticsnativeae2', 'diagnosticsnativerefinedstorage', 'diagnosticsnativetoms', 'diagnosticsnativescc', 'diagnosticsnativeintegrated', 'diagnosticsrsnopower']
         if ('integratedtunnels' in profileBackends) required += ['topology', 'binding', 'unavailable', 'items', 'channelsandlongcounts', 'nativefilters', 'fluidsandcachedguard', 'nativeinterceptors', 'cachedbackpackguard', 'serviceconservation', 'restockbatches', 'selectivequeries', 'positionfailurecleanup', 'feedingcontainerfallback', 'omnimembership', 'energystoredbattery']
         if (xml.getElementsByTagName('failure').length || xml.getElementsByTagName('error').length || xml.getElementsByTagName('skipped').length
                 || names.size() != required.size() || names.toSet().size() != required.size()

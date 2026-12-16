@@ -1,5 +1,6 @@
 package com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage;
 
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ReachFailure;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -93,27 +94,51 @@ public final class StorageAdapterRegistry {
     }
 
     private static StorageConnection connect(ServerPlayer player, StorageEndpoint endpoint, SourceLocation source, StorageOperation operation, boolean binding) {
+        Guarded guarded = guard(player, endpoint, source);
+        if (guarded.failure() != null) {
+            return StorageConnection.unavailable(guarded.failure());
+        }
+        StorageTarget target = guarded.target();
+        return (binding ? target.canBind(player, source) : target.canAccess(player, source, operation))
+                ? StorageConnection.connected(target)
+                : StorageConnection.unavailable(Status.UNAVAILABLE);
+    }
+
+    /** Same guards and order as {@code connect}, reporting why the target refuses instead of exposing it. */
+    public static StorageDiagnosis diagnose(ServerPlayer player, StorageEndpoint endpoint, SourceLocation source,
+            StorageOperation operation) {
+        Guarded guarded = guard(player, endpoint, source);
+        if (guarded.failure() != null) {
+            return new StorageDiagnosis(guarded.failure(), ReachFailure.UNKNOWN);
+        }
+        ReachFailure reach = guarded.target().diagnose(player, source, operation);
+        return new StorageDiagnosis(reach == ReachFailure.NONE ? Status.CONNECTED : Status.UNAVAILABLE, reach);
+    }
+
+    public record StorageDiagnosis(Status status, ReachFailure reach) {
+    }
+
+    private record Guarded(Status failure, StorageTarget target) {
+    }
+
+    private static Guarded guard(ServerPlayer player, StorageEndpoint endpoint, SourceLocation source) {
         StorageAdapter adapter = InstalledAdapters.ALL.get(endpoint.backendId());
         if (adapter == null) {
-            return StorageConnection.unavailable(Status.BACKEND_MISSING);
+            return new Guarded(Status.BACKEND_MISSING, null);
         }
         ServerLevel level = player.server.getLevel(endpoint.dimension());
         if (level == null) {
-            return StorageConnection.unavailable(Status.DIMENSION_UNAVAILABLE);
+            return new Guarded(Status.DIMENSION_UNAVAILABLE, null);
         }
         if (!level.isLoaded(endpoint.pos())) {
-            return StorageConnection.unavailable(Status.ENDPOINT_UNLOADED);
+            return new Guarded(Status.ENDPOINT_UNLOADED, null);
         }
         // Check protection in the endpoint's dimension, including native cross-dimension networks.
         if (!level.mayInteract(player, endpoint.pos())) {
-            return StorageConnection.unavailable(Status.ACCESS_DENIED);
+            return new Guarded(Status.ACCESS_DENIED, null);
         }
-        Optional<StorageTarget> target = adapter.resolve(level, endpoint, source);
-        if (target.isEmpty()) {
-            return StorageConnection.unavailable(Status.ENDPOINT_MISSING);
-        }
-        return target.filter(value -> (binding ? value.canBind(player, source) : value.canAccess(player, source, operation)))
-                .map(StorageConnection::connected)
-                .orElseGet(() -> StorageConnection.unavailable(Status.UNAVAILABLE));
+        return adapter.resolve(level, endpoint, source)
+                .map(target -> new Guarded(null, target))
+                .orElseGet(() -> new Guarded(Status.ENDPOINT_MISSING, null));
     }
 }

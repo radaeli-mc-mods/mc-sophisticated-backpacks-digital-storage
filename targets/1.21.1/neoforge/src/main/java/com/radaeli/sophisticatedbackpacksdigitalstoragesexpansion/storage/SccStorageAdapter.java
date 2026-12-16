@@ -1,5 +1,6 @@
 package com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage;
 
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ReachFailure;
 import java.util.*;
 import java.util.function.Predicate;
 import de.scc.calculator.api.SccNetwork;
@@ -35,8 +36,11 @@ public final class SccStorageAdapter implements StorageAdapter {
         }
         public boolean canBind(ServerPlayer player, SourceLocation origin) { return isReachable(player, origin); }
         public boolean canAccess(ServerPlayer player, SourceLocation origin, StorageOperation operation) {
-            return SccAccessPolicy.resolve(player, endpoint, origin,
-                    operation == StorageOperation.INSERT ? SccSecurity.Right.PUT : SccSecurity.Right.TAKE).isPresent();
+            return diagnose(player, origin, operation) == ReachFailure.NONE;
+        }
+        public ReachFailure diagnose(ServerPlayer player, SourceLocation origin, StorageOperation operation) {
+            return SccAccessPolicy.check(player, endpoint, origin,
+                    operation == StorageOperation.INSERT ? SccSecurity.Right.PUT : SccSecurity.Right.TAKE).failure();
         }
         public boolean hasStoredMatching(ServerPlayer player, Predicate<ItemStack> matches, Optional<Item> item) {
             return !list(player, stack -> item.map(stack::is).orElse(true) && matches.test(stack),

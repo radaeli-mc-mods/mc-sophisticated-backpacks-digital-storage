@@ -1,5 +1,7 @@
 package com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion;
 
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ConnectionDiagnosticsPayload;
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ConnectionDiagnosticsService;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.common.MinecraftForge;
@@ -30,8 +32,10 @@ public final class SophisticatedBackpacksDigitalStoragesExpansion {
         RemoteRestockUpgradeRegistration.registerContainer();
         RemoteUpgradeRegistrations.registerContainers();
         MinecraftForge.EVENT_BUS.addListener(EndpointLinkHandler::onRightClickBlock);
-        // P06 exception: the Remote Terminal listing is the only S2C message of this target.
+        // P06 exception: the Remote Terminal listing and the connection diagnostics are the S2C messages of this target.
         com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteTerminalSyncPayload.register();
         MinecraftForge.EVENT_BUS.addListener(com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade.RemoteTerminalUpgradeContainer::onPlayerTick);
+        ConnectionDiagnosticsPayload.register();
+        MinecraftForge.EVENT_BUS.addListener(ConnectionDiagnosticsService::onPlayerTick);
     }
 }

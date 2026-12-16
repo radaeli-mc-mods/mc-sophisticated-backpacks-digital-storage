@@ -1,9 +1,11 @@
 package com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage;
 
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ReachFailure;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import com.refinedmods.refinedstorage.api.network.energy.EnergyNetworkComponent;
 import com.refinedmods.refinedstorage.api.core.Action;
 import com.refinedmods.refinedstorage.api.network.Network;
 import com.refinedmods.refinedstorage.api.network.node.GraphNetworkComponent;
@@ -61,17 +63,29 @@ public final class RefinedStorageAdapter implements StorageAdapter {
 
         @Override
         public boolean canAccess(ServerPlayer player, SourceLocation source, StorageOperation operation) {
+            return diagnose(player, source, operation) == ReachFailure.NONE;
+        }
+
+        @Override
+        public ReachFailure diagnose(ServerPlayer player, SourceLocation source, StorageOperation operation) {
             Network network = controller.getNetworkForItem();
-            if (network == null || network.getComponent(StorageNetworkComponent.class) == null) return false;
+            if (network == null || network.getComponent(StorageNetworkComponent.class) == null) {
+                return ReachFailure.NETWORK_OFFLINE;
+            }
             PlatformSecurityNetworkComponent security = network.getComponent(PlatformSecurityNetworkComponent.class);
             BuiltinPermission permission = operation == StorageOperation.INSERT ? BuiltinPermission.INSERT : BuiltinPermission.EXTRACT;
-            if (security != null && !security.isAllowed(permission, player)) return false;
+            if (security != null && !security.isAllowed(permission, player)) return ReachFailure.ACCESS_DENIED;
             GraphNetworkComponent graph = network.getComponent(GraphNetworkComponent.class);
-            if (graph == null) return false;
+            if (graph == null) return ReachFailure.NETWORK_OFFLINE;
 
             NetworkItemPlayerValidator.PlayerCoordinates coordinates =
                     new NetworkItemPlayerValidator.PlayerCoordinates(source.dimension(), source.position());
-            return graph.getContainers(NetworkItemPlayerValidator.class).stream().anyMatch(validator -> validator.isValid(coordinates));
+            if (graph.getContainers(NetworkItemPlayerValidator.class).stream().anyMatch(validator -> validator.isValid(coordinates))) {
+                return ReachFailure.NONE;
+            }
+            // An unpowered network keeps its graph while its transmitters turn off, which looks like a range problem.
+            EnergyNetworkComponent energy = network.getComponent(EnergyNetworkComponent.class);
+            return energy != null && energy.getStored() == 0 ? ReachFailure.NO_POWER : ReachFailure.OUT_OF_RANGE;
         }
 
         @Override

@@ -1,5 +1,7 @@
 package com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade;
 
+import java.util.List;
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ConnectionDiagnosticsSource.RequiredCheck;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -67,5 +69,10 @@ public final class RemotePumpUpgradeContainer
     @Override
     protected void handleAction(String action, UpgradeOperationContext context) {
         // Pump operates from its native tick callback; GUI has settings only.
+    }
+
+    @Override
+    public List<RequiredCheck> requiredChecks() {
+        return List.of(isInput() ? RequiredCheck.STORE_FLUIDS : RequiredCheck.TAKE_FLUIDS);
     }
 }

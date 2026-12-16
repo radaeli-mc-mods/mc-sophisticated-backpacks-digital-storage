@@ -1,5 +1,7 @@
 package com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade;
 
+import java.util.List;
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ConnectionDiagnosticsSource.RequiredCheck;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -54,5 +56,10 @@ public final class RemoteBatteryUpgradeContainer
     @Override
     protected void handleAction(String action, UpgradeOperationContext context) {
         // Remote Battery has no manual actions; charging runs in the carrier's tick.
+    }
+
+    @Override
+    public List<RequiredCheck> requiredChecks() {
+        return List.of(RequiredCheck.USE_ENERGY);
     }
 }

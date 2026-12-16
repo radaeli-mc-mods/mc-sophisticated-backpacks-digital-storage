@@ -92,6 +92,8 @@ public final class UpgradeNetworkGameTests {
                 Map.entry("energystoredbattery", IntegratedResourceGameTests::energystoredbattery));
             integrated.forEach((name, function) -> tests.put("integrated_"+name, FUNCTIONS.register("integrated_"+name, () -> function)));
         }
+        ConnectionDiagnosticsGameTests.scenarios(expectedBackends()).forEach((name, function) ->
+                tests.put("diagnostics_" + name, FUNCTIONS.register("diagnostics_" + name, () -> function)));
         // Remote Battery (BATTERY.md §3): energy kept in Refined Types storage on a real network.
         if (expectedBackends().contains("refinedstorage")) tests.put("battery_stored_refinedstorage", FUNCTIONS.register("battery_stored_refinedstorage", () -> BatteryNetworkGameTests::refinedTypesStoredEnergy));
         FUNCTIONS.register(bus);

@@ -1,5 +1,10 @@
 package com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.upgrade;
 
+import java.util.List;
+import net.minecraft.world.item.ItemStack;
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ConnectionDiagnosticsSource;
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ConnectionDiagnosticsSource.RequiredCheck;
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ConnectionDiagnosticsState;
 import java.util.Optional;
 
 import net.minecraft.nbt.CompoundTag;
@@ -14,7 +19,8 @@ import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage.Storag
 
 /** Native auto-cooking container plus the linked-network settings. */
 public final class RemoteAutoSmeltingUpgradeContainer
-        extends AutoCookingUpgradeContainer<SmeltingRecipe, RemoteAutoSmeltingUpgradeWrapper> {
+        extends AutoCookingUpgradeContainer<SmeltingRecipe, RemoteAutoSmeltingUpgradeWrapper> implements ConnectionDiagnosticsSource {
+    private final ConnectionDiagnosticsState diagnosticsState = new ConnectionDiagnosticsState();
     private static final String DATA_SOURCE_PRIORITY = "sourcePriority";
     private static final String DATA_FUEL_BATCH = "fuelBatch";
 
@@ -40,6 +46,7 @@ public final class RemoteAutoSmeltingUpgradeContainer
         }
     }
 
+    @Override
     public Optional<StorageEndpoint> getEndpoint() {
         return upgradeWrapper.getEndpoint();
     }
@@ -75,5 +82,25 @@ public final class RemoteAutoSmeltingUpgradeContainer
 
     public boolean hasPendingDelivery() {
         return upgradeWrapper.hasPendingDelivery();
+    }
+
+    @Override
+    public List<RequiredCheck> requiredChecks() {
+        return List.of(RequiredCheck.TAKE_ITEMS, RequiredCheck.STORE_ITEMS);
+    }
+
+    @Override
+    public ItemStack upgradeStack() {
+        return upgradeWrapper.getUpgradeStack();
+    }
+
+    @Override
+    public boolean isUpgradeEnabled() {
+        return upgradeWrapper.isEnabled();
+    }
+
+    @Override
+    public ConnectionDiagnosticsState diagnosticsState() {
+        return diagnosticsState;
     }
 }

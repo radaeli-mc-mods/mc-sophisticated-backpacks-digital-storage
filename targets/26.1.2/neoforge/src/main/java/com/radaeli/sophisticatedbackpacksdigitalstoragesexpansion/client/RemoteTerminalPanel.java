@@ -1,5 +1,10 @@
 package com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.client;
 
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ConnectionDiagnosticsView;
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ConnectionHealthState;
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ConnectionStatusPalette;
+import net.minecraft.network.chat.MutableComponent;
+import java.util.Optional;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -57,11 +62,6 @@ final class RemoteTerminalPanel extends CompositeWidgetBase<WidgetBase> {
     private static final int MUTED = 0x707070;
     private static final int HINT = 0xFF8B8B8B;
     private static final int WARNING = 0xFFC88A1E;
-    private static final int DOT_ONLINE = 0xFF4FAE3F;
-    private static final int DOT_PENDING = 0xFFD9A227;
-    private static final int DOT_OFFLINE = 0xFFC8433A;
-    private static final int DOT_NONE = 0xFF8B8B8B;
-    private static final int DOT_OUTLINE = 0xFF373737;
     /** 7 x 7 outline arrow that labels the Shift + click group, drawn row by row ('#' = pixel). */
     private static final String[] SHIFT_GLYPH = {"...#...", "..#.#..", ".#...#.", "###.###", "..#.#..", "..#.#..", "..###.."};
 
@@ -325,6 +325,7 @@ final class RemoteTerminalPanel extends CompositeWidgetBase<WidgetBase> {
         if (container.getEndpoint().isEmpty()) return Component.translatable(StorageConnection.Status.NOT_LINKED.messageKey());
         if (!container.isSynced()) return Component.translatable(TEXT + "connecting");
         if (container.isDisabled()) return Component.translatable("message.sophisticated_backpacks_digital_storages_expansion.disabled");
+        if (showsDiagnosedFailure()) return ConnectionDiagnosticsText.title(container.clientDiagnostics());
         if (!container.canExtract() && !container.canInsert()) {
             StorageConnection.Status status = container.getStatus();
             return Component.translatable(status == StorageConnection.Status.UNAVAILABLE || status == StorageConnection.Status.CONNECTED
@@ -335,10 +336,15 @@ final class RemoteTerminalPanel extends CompositeWidgetBase<WidgetBase> {
         return null;
     }
 
+    /** The hint follows the message only when both fit inside the recess; otherwise it stays in the footer tooltip. */
     private void renderGridMessage(GuiGraphicsExtractor graphics, Component message) {
         int width = layout.gridWidth() - 12;
-        List<FormattedCharSequence> lines = font.split(message, width);
         int lineHeight = font.lineHeight + 1;
+        List<FormattedCharSequence> lines = new ArrayList<>(font.split(message, width));
+        gridHint().ifPresent(hint -> {
+            List<FormattedCharSequence> hintLines = font.split(hint, width);
+            if (lines.size() + hintLines.size() <= layout.gridHeight() / lineHeight) lines.addAll(hintLines);
+        });
         int top = gridTop() + (layout.gridHeight() - lines.size() * lineHeight + 1) / 2;
         for (FormattedCharSequence line : lines) {
             graphics.text(font, line, gridLeft() + (layout.gridWidth() - font.width(line)) / 2, top, 0xFFFFFF, true);
@@ -346,13 +352,22 @@ final class RemoteTerminalPanel extends CompositeWidgetBase<WidgetBase> {
         }
     }
 
+    /** Whether the grid explains a failure with the diagnosed reason instead of the generic session status. */
+    private boolean showsDiagnosedFailure() {
+        ConnectionDiagnosticsView diagnostics = container.clientDiagnostics();
+        return container.getEndpoint().isPresent() && container.isSynced() && !container.isDisabled()
+                && !container.canExtract() && !container.canInsert()
+                && diagnostics.severity(true) == ConnectionHealthState.Severity.ERROR;
+    }
+
+    private Optional<MutableComponent> gridHint() {
+        return showsDiagnosedFailure() ? ConnectionDiagnosticsText.hint(container.clientDiagnostics()) : Optional.empty();
+    }
+
     // ----- footer -----
 
     private int statusColor() {
-        if (container.getEndpoint().isEmpty()) return DOT_NONE;
-        if (!container.isSynced()) return DOT_PENDING;
-        if (container.isDisabled() || !container.canExtract() && !container.canInsert()) return DOT_OFFLINE;
-        return container.canExtract() ? DOT_ONLINE : DOT_PENDING;
+        return ConnectionStatusPalette.color(container.clientDiagnostics().severity(container.getEndpoint().isPresent()));
     }
 
     private Component linkName() {
@@ -378,10 +393,7 @@ final class RemoteTerminalPanel extends CompositeWidgetBase<WidgetBase> {
         int dotLeft = x + TerminalLayout.PAD;
         int dotTop = top + 1;
         int size = TerminalLayout.STATUS_DOT;
-        // A 5 px dot with clipped corners and a dark rim reads as a small lamp at any GUI scale.
-        graphics.fill(dotLeft + 1, dotTop, dotLeft + size - 1, dotTop + size, DOT_OUTLINE);
-        graphics.fill(dotLeft, dotTop + 1, dotLeft + size, dotTop + size - 1, DOT_OUTLINE);
-        graphics.fill(dotLeft + 1, dotTop + 1, dotLeft + size - 1, dotTop + size - 1, statusColor());
+        StatusDot.draw(graphics, dotLeft, dotTop, statusColor());
 
         int nameLeft = dotLeft + size + TerminalLayout.STATUS_DOT_GAP;
         int nameWidth = footerLinkWidth() - size - TerminalLayout.STATUS_DOT_GAP;
@@ -418,7 +430,11 @@ final class RemoteTerminalPanel extends CompositeWidgetBase<WidgetBase> {
                 .orElseGet(() -> Component.translatable("item.sophisticated_backpacks_digital_storages_expansion.linked_upgrade.hint")));
         Component message = container.getEndpoint().isPresent() ? gridMessage() : null;
         if (message != null && showsListing()) message = null;
-        if (message != null) lines.add(message.copy().withStyle(ChatFormatting.GRAY));
+        if (message != null) {
+            boolean diagnosed = showsDiagnosedFailure();
+            lines.add(message.copy().withStyle(diagnosed ? ChatFormatting.RED : ChatFormatting.GRAY));
+            gridHint().ifPresent(hint -> lines.add(hint.withStyle(ChatFormatting.GRAY)));
+        }
         graphics.setComponentTooltipForNextFrame(font, lines, mouseX, mouseY);
     }
 

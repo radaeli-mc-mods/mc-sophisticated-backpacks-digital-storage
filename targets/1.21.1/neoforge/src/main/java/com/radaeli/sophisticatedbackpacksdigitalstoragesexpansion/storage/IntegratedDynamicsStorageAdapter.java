@@ -1,5 +1,7 @@
 package com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.storage;
 
+import com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ReachFailure;
+import org.cyclops.integrateddynamics.core.helper.NetworkHelpers;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -50,7 +52,14 @@ public final class IntegratedDynamicsStorageAdapter implements StorageAdapter {
         public boolean isReachable(ServerPlayer player, SourceLocation origin) { return canBind(player, origin); }
         @Override
         public boolean canAccess(ServerPlayer player, SourceLocation origin, StorageOperation operation) {
-            return network(player, origin).isPresent();
+            return diagnose(player, origin, operation) == ReachFailure.NONE;
+        }
+        @Override
+        public ReachFailure diagnose(ServerPlayer player, SourceLocation origin, StorageOperation operation) {
+            var network = IntegratedDynamicsAccessPolicy.resolve(player, endpoint, origin);
+            if (network.isEmpty()) return ReachFailure.NETWORK_OFFLINE;
+            return NetworkHelpers.getIngredientNetwork(network, IngredientComponent.ITEMSTACK).isPresent()
+                    ? ReachFailure.NONE : ReachFailure.INCOMPATIBLE;
         }
         @Override
         public IItemHandler getAvailableItems(ServerPlayer player) {

@@ -208,7 +208,7 @@ tasks.named('runGameTestServer') {
 
 sourceSets.main.java.srcDir('../../../common/src/main/java')
 sourceSets.main.java.srcDir('src/test/java')
-sourceSets.test.java.include '**/StorageOperationTest.java'
+sourceSets.test.java.include '**/StorageOperationTest.java', '**/ConnectionDiagnostics*Test.java'
 def sharedResources = tasks.register('prepareSharedForgeResources', Sync) {
     from('../../../shared/src/main/resources')
     from('../../1.21.1/neoforge/src/main/resources') {
@@ -424,6 +424,7 @@ tasks.named('runGameTestServer') {
                 'terminalshiftroutingfallsback', 'terminalpermissionsandcapacity', 'terminalrejectsstalemessages',
                 'terminalrecovery', 'terminalsettings', 'terminalpagingandcodec', 'terminalpagingbysize', 'terminalnativeae2', 'terminalnativerefinedstorage',
                 'terminalnativetoms', 'terminalnativeintegrated']
+        required += ['diagnosticsunlinked', 'diagnosticsconnected', 'diagnosticsbackendmissing', 'diagnosticsendpointmissing', 'diagnosticsaccessdenied', 'diagnosticschunkunloaded', 'diagnosticspartialinsertonly', 'diagnosticsquarantined', 'diagnosticsintegratedoffline', 'diagnosticstomspumpincompatible', 'diagnosticstomsbatteryincompatible', 'diagnosticssendsonlyonchange', 'diagnosticsidlewithoutopentab', 'diagnosticsreopenaftergapresends', 'diagnosticsreopensametickstayssynced', 'diagnosticsnativeae2', 'diagnosticsnativerefinedstorage', 'diagnosticsnativetoms', 'diagnosticsnativeintegrated', 'diagnosticsrsnopower', 'diagnosticsrstransmitterreach']
         if ('integratedtunnels' in profileBackends) required += ['topology', 'binding', 'unavailable', 'items', 'channelsandlongcounts', 'nativefilters', 'fluidsandcachedguard', 'nativeinterceptors', 'cachedbackpackguard', 'serviceconservation', 'restockbatches', 'selectivequeries', 'positionfailurecleanup', 'feedingcontainerfallback', 'omnimembership', 'energystoredbattery']
         if (xml.getElementsByTagName('failure').length || xml.getElementsByTagName('error').length || xml.getElementsByTagName('skipped').length
                 || names.size() != names.toSet().size() || required.any { name -> names.count { it == name } != 1 }

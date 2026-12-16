@@ -136,7 +136,7 @@ public final class TerminalNetworkGameTests {
         terminal.tick();
     }
 
-    private static boolean ready(GameTestHelper helper, String backend, ServerPlayer player, StorageEndpoint endpoint) {
+    static boolean ready(GameTestHelper helper, String backend, ServerPlayer player, StorageEndpoint endpoint) {
         power(helper, backend, endpoint.pos());
         var source = SourceLocation.carriedBy(player);
         return StorageAdapterRegistry.connect(player, endpoint, source, StorageOperation.EXTRACT).target().isPresent()
@@ -150,10 +150,10 @@ public final class TerminalNetworkGameTests {
                 .target().orElseThrow(() -> new IllegalStateException("Network unavailable: " + backend));
     }
 
-    private static void power(GameTestHelper helper, String backend, BlockPos endpoint) {
+    static void power(GameTestHelper helper, String backend, BlockPos endpoint) {
     }
 
-    private static void build(GameTestHelper helper, String backend, BlockPos origin) {
+    static void build(GameTestHelper helper, String backend, BlockPos origin) {
         switch (backend) {
             case "ae2" -> {
                 place(helper, origin, "ae2:wireless_access_point");

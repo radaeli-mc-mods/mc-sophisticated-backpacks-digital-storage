@@ -79,8 +79,43 @@ if (integratedSupported) {
     assert(metadata.split('[[dependencies.').some(section => section.includes(`modId="${backend}"`) && section.includes(optionalDeclaration)), `Integrated dependency is not optional: ${backend}`);
   }
   for (const locale of [en, pt]) for (const suffix of ['', '.short']) {
-    assert.equal(locale[`backend.${modId}.integrateddynamics${suffix}`], 'Integrated Dynamics');
+    assert.equal(locale[`backend.${modId}.integrateddynamics${suffix}`], suffix ? 'ID' : 'Integrated Dynamics');
   }
+}
+// Connection diagnostics ship on every target.
+for (const name of ['ConnectionDiagnosticsPayload', 'ConnectionDiagnosticsService', 'ConnectionHealthState']) {
+  assert(entries.has(packagePath + `diagnostics/${name}.class`), `Missing connection diagnostics class: ${name}`);
+}
+const diagnosticsKeys = [
+  'checking',
+  'state.connected',
+  'state.partial_insert',
+  'state.partial_extract',
+  'state.quarantined',
+  'state.out_of_range',
+  'state.wrong_dimension',
+  'state.no_power',
+  'state.network_offline',
+  'state.chunk_unloaded',
+  'state.dimension_unavailable',
+  'state.endpoint_missing',
+  'state.access_denied',
+  'state.backend_missing',
+  'state.incompatible',
+  'state.unreachable',
+  'hint.out_of_range',
+  'hint.wrong_dimension',
+  'hint.no_power',
+  'hint.network_offline',
+  'hint.chunk_unloaded',
+  'hint.dimension_unavailable',
+  'hint.endpoint_missing',
+  'hint.access_denied',
+  'hint.backend_missing',
+  'hint.incompatible',
+  'hint.unreachable'];
+for (const locale of [en, pt]) for (const key of diagnosticsKeys) {
+  assert(locale[`gui.${modId}.diagnostics.${key}`], `Missing diagnostics translation: ${key}`);
 }
 const stripKey = backend => backend === 'integrateddynamics' ? 'id' : backend;
 // Remote Terminal ships on every target; 26.1.2 verifies it with the full linked-state/animation checks below.

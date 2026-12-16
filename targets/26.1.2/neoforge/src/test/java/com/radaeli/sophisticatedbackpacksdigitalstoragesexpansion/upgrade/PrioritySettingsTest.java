@@ -146,5 +146,11 @@ public class PrioritySettingsTest {
 
         @Override
         protected void handleAction(String action, UpgradeOperationContext context) {}
+
+        @Override
+        public java.util.List<com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.diagnostics.ConnectionDiagnosticsSource.RequiredCheck>
+                requiredChecks() {
+            return java.util.List.of();
+        }
     }
 }
