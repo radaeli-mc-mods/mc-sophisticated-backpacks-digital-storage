@@ -1,10 +1,11 @@
 # Changelog
 
-## [Unreleased]
+## [0.12.0-beta.1] - 2026-12-16
 
 ### Added
 
-- Added optional AE Infinity Booster and RS Infinity Booster support - With a card in use on the linked network, remote upgrades reach it at any distance (Infinity Card, same dimension) or from any dimension (Dimension Card). On Forge 1.20.1, Refined Storage fluid and energy upgrades now also follow wireless transmitters in the player's dimension, like item upgrades already did.
+- Added optional AE Infinity Booster and RS Infinity Booster support - With a card in use on the linked network, remote upgrades reach it at any distance (Infinity Card, same dimension) or from any dimension (Dimension Card).
+- Added Refined Storage fluid and energy upgrade reach on Forge 1.20.1 through wireless transmitters in the player's dimension, like item upgrades.
 
 ## [0.11.0-beta.1] - 2026-12-14
 
