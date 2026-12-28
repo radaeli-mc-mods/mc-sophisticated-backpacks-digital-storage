@@ -1,0 +1,25 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.radaeli.sophisticatedbackpacksdigitalstoragesexpansion.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "PickupContextMixin",
+    "IntegratedChannelPositionMixin",
+    "MagnetUpgradeWrapperAccessor",
+    "ItemEntityPickupDelayAccessor",
+    "BackpackFluidCapabilityMixin",
+    "BackpackEnergyCapabilityMixin",
+    "AlchemyDefinitionsAccessor",
+    "StorageContainerQuickMoveMixin"
+  ],
+  "client": [
+    "LinkedUpgradeGuiAnimationMixin",
+    "client.BackpackItemModelMixin",
+    "client.BackpackBlockStateModelMixin",
+    "client.StorageScreenTerminalShiftMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

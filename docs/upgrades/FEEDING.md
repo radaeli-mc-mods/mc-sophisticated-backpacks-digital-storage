@@ -92,3 +92,7 @@ P03/P08/P11: os três targets expõem consulta seletiva por tipo. Integrated fil
 P05/P08/P09/P10: Feeding/Alchemy registram a sobra de cada retorno remoto, slot local e recuperação do jogador. IN_FLIGHT pausa resultados desconhecidos após falha ou recarga, preservando os formatos e estados anteriores. Hooks de início/fim também marcam a fase antes da chamada: uma exceção não permite devolver automaticamente alimento já possivelmente consumido nem repetir efeitos. Alchemy retorna a USING somente após um início conhecido, mantendo a recuperação normal de um uso interrompido; recipientes são recursos separados do consumível original. Conclusões normais limpam somente sua reserva. A tooltip indica a quarentena.
 
 O retorno do recipiente ocorre depois de restaurar a mão original, que não é sobrescrita novamente ao sair. A reprodução com sopa remota, mochila/inventário cheios e 63 tigelas na mão falhava antes; agora deixa 64 tigelas e quita a reserva nos três targets.
+
+## Target NeoForge 26.3
+
+P01–P12: o [porte 26.3](../PORT_26_3.md) preserva o comportamento desta função com AE2, Tom's e Integrated Dynamics; Refined Storage e SCC não têm versão 26.3. Evidências e limites no registro do porte.

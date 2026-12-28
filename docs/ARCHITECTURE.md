@@ -16,7 +16,7 @@ Cada função tem seu próprio item universal, configurado manualmente para um e
 
 No Forge, a configuração Mixin declara explicitamente o refmap gerado para resolver o accessor de `ItemEntity.pickupDelay` em produção (`f_31986_:I`). MixinExtras Forge 0.4.1 acompanha o JAR por Jar-in-Jar para o `PickupContextMixin`, sem depender de outro mod que forneça a biblioteca. O gate `verifyForgeProductionJar` inspeciona o artefato de `reobfJar`; `testForgeProductionJarVerification` exercita arquivos danificados com o mesmo verificador. Esses gates pertencem a `check` e não substituem gameplay, conforme P01/P12 e [MULTILOADER.md](MULTILOADER.md).
 
-A raiz coordena `common` e builds independentes em `targets/1.20.1/forge`, `targets/1.21.1/neoforge` e `targets/26.1.2/neoforge`. `common` tem Java 17 sem dependências de Minecraft e suas fontes são incorporadas nos três artefatos. O código com tipos Minecraft é compilado separadamente no loader correspondente; não existe binário de Minecraft compartilhado entre versões. O estado e os limites de validação do Forge estão em [MULTILOADER.md](MULTILOADER.md).
+A raiz coordena `common` e builds independentes em `targets/1.20.1/forge`, `targets/1.21.1/neoforge`, `targets/26.1.2/neoforge` e `targets/26.3/neoforge`. `common` tem Java 17 sem dependências de Minecraft e suas fontes são incorporadas nos quatro artefatos. O código com tipos Minecraft é compilado separadamente no loader correspondente; não existe binário de Minecraft compartilhado entre versões. O estado e os limites de validação do Forge estão em [MULTILOADER.md](MULTILOADER.md).
 
 ## Responsabilidades
 
@@ -121,7 +121,7 @@ Nos três targets, o wrapper da bancada remota estende o callback nativo de `Ref
 
 Os handlers de transferência dos JARs AE2 JEI Integration 1.2.1 e Refined Storage JEI Integration 1.0.0 serviram de referência. O AE2 trata a disponibilidade remota e os slots faltantes no handler de crafting; o RS cria handlers próprios por menu de crafting grid e transfere a partir do repositório. O POC deste addon conecta a checagem do handler Sophisticated ao preenchimento remoto já existente. A ordem dos plugins JEI/Sophisticated interfere na substituição do handler; em 2026-11-12, o usuário confirmou em jogo o funcionamento das integrações implementadas. A validação multiplayer permanece aberta.
 
-### Remote Terminal (Forge 1.20.1, NeoForge 1.21.1 e 26.1.2)
+### Remote Terminal (Forge 1.20.1, NeoForge 1.21.1, 26.1.2 e 26.3)
 
 [Plano individual](upgrades/TERMINAL.md) · P01–P04, P06–P08, P10–P12
 
@@ -208,7 +208,7 @@ Código comum e cliente não devem importar classes do novo mod. Alcance, energi
 
 ## Verificação
 
-Na raiz, `gradlew.bat build` coordena `buildAll` dos três targets; `checkAll` executa a base comum, as suítes preservadas e os seis perfis 26.1.2. Comandos locais e gates estão em [MULTILOADER.md](MULTILOADER.md). No 1.21.1, a suíte JUnit padrão usa o [suporte oficial de testes do ModDevGradle](https://github.com/neoforged/ModDevGradle#unit-testing-with-junit), com Sophisticated Core e Backpacks no runtime de testes e sem os backends opcionais; `-PsccTests` executa separadamente o contrato SCC. Redes reais via GameTests estão no target 26.1.2; o harness 1.21.1 de Integrated pertence à fase 1.
+Na raiz, `gradlew.bat build` coordena `buildAll` dos quatro targets; `checkAll` executa a base comum, as suítes preservadas e os perfis 26.1.2 e 26.3. Comandos locais e gates estão em [MULTILOADER.md](MULTILOADER.md). No 1.21.1, a suíte JUnit padrão usa o [suporte oficial de testes do ModDevGradle](https://github.com/neoforged/ModDevGradle#unit-testing-with-junit), com Sophisticated Core e Backpacks no runtime de testes e sem os backends opcionais; `-PsccTests` executa separadamente o contrato SCC. Redes reais via GameTests estão no target 26.1.2; o harness 1.21.1 de Integrated pertence à fase 1.
 
 As suítes cobrem vínculo legado, dados malformados e independentes de backend; filtros nativos de permissão, bloqueio, inventário e componentes; transferências parciais, rejeição, extração parcial, recuperação e contagens extremas; proteção de reinserção na origem e composição dos filtros de IO; e inicialização do registro sem os mods de storage.
 
@@ -239,7 +239,7 @@ Estas alterações ainda precisam de validação visual e operacional em jogo; n
 
 Verificação desta consolidação: `compileJava processResources` concluídos com Java 21, sem executar testes. Permanecem dois avisos de depreciação preexistentes em `ClientModEvents`. GUI, receita, conflitos nas duas ordens e regressão nas três redes aguardam validação em jogo.
 
-## Variantes de cor de mochila por rede (NeoForge 1.21.1, 26.1.2 e Forge 1.20.1)
+## Variantes de cor de mochila por rede (NeoForge 1.21.1, 26.1.2, 26.3 e Forge 1.20.1)
 
 `BackpackVariantRecipe` (`recipe/`, serializer `backpack_variant` em `ModRecipes`) recolore uma mochila Sophisticated ao combiná-la com um item marcador, em qualquer posição da grade 2×2/3×3. Aceita exatamente uma `BackpackItem` e um marcador; qualquer outro item, duas mochilas ou dois marcadores não produzem resultado.
 
@@ -335,6 +335,16 @@ P04/P08/P10 em 26.1.2: o contexto Pickup consulta capacidade antes de o handler 
 A entrega Pickup grava o marcador de operação em andamento antes de cada destino imediato e grava a sobra conhecida após o retorno. Se a sessão termina com esse marcador salvo, a reconstrução não reenvia automaticamente a reserva. Exceções de recuperação mantêm o último checkpoint em quarentena e são registradas sem interromper o callback que atualiza a entidade original. Isso não promete atomicidade de persistência entre storages distintos (P08/P09).
 
 Correção da hotbar no NeoForge 26.1.2 (P07/P12): atualizar o atlas de texturas não invalida a imagem pronta mantida por GuiItemAtlas. LinkedUpgradeGuiAnimationMixin marca ItemStackRenderState como animado somente durante a transição e somente para LinkedModelProperty. Isso faz o cache da GUI redesenhar o canvas a cada frame; ao terminar, o ícone estático volta a ser reutilizado. A correção anterior de upload, isoladamente, não resolveu a hotbar, conforme reprodução do usuário. Validação visual desta correção permanece pendente.
+
+## Contratos específicos de 26.3
+
+P01–P12 e os 13 planos individuais orientam o target, que parte do código 26.1.2 e o altera só onde a plataforma mudou. Plano, mudanças levantadas e evidências: [porte 26.3](PORT_26_3.md).
+
+- **Fachadas locais (P08):** o NeoForge removeu `IItemHandler`, `IFluidHandler` e as classes associadas. `storage/ItemSlots` e `storage/FluidTanks` são contratos próprios com a mesma semântica síncrona; `LocalItemAccess`, `LocalFluidAccess`, `WorldFluidSource` e `HeldFluidContainer` os implementam sobre `ResourceHandler`, e cada transação fecha antes de uma chamada ao backend.
+- **Entrada:** a janela passou de GLFW para SDL. Os botões do mouse são 1 (esquerdo) e 3 (direito), e as teclas são scancodes. `client/MouseButtons` é o único lugar que traduz esses números; nenhum widget compara literais.
+- **Configuração:** a config de servidor usa `ModConfig.Type.SYNCED`, que substituiu `SERVER`. A mudança também vale para os mods da Cyclops, cujo consumo de energia passa a ser lido ao iniciar o servidor.
+- **Backends ausentes (P02/P07):** não há adaptador de Refined Storage ou SCC. Vínculos existentes são preservados e respondem `BACKEND_MISSING`; os índices visuais, texturas e traduções continuam, e as receitas de variante desses mods ficam inativas por `mod_loaded`. `EnergyStorageAdapterRegistry` não consulta Applied Flux, então o Battery no AE2 usa só a energia da rede.
+- **Verificação:** além de JUnit, GameTests e reinício, `ClientSmoke` (source set `gameTest`, fora do JAR) abre o cliente com todos os backends, injeta mouse, teclado e texto na fila de eventos do SDL e confere cliente, servidor integrado e pixels desenhados.
 
 ## Integrated Dynamics em NeoForge 26.1.2
 

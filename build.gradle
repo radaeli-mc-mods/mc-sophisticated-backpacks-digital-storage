@@ -1,19 +1,26 @@
 plugins { id 'java-base' }
 allprojects { group = mod_group_id; version = mod_version; repositories { mavenCentral() } }
-def targets = ['forge-1.20.1': ['1.20.1','forge',17], 'neoforge-1.21.1': ['1.21.1','neoforge',21], 'neoforge-26.1.2': ['26.1.2','neoforge',25]]
+def targets = ['forge-1.20.1': ['1.20.1','forge',17], 'neoforge-1.21.1': ['1.21.1','neoforge',21], 'neoforge-26.1.2': ['26.1.2','neoforge',25],
+               'neoforge-26.3': ['26.3','neoforge',25]]
 def windows = System.getProperty('os.name').startsWith('Windows')
 def wrapper = windows ? ['cmd.exe','/d','/c','gradlew.bat'] : ['sh','./gradlew']
-def profiles = ['none','dynamics','integrated','terminals','full','ae2','rs','toms','scc','all']
-def integrationTasks = []
-profiles.eachWithIndex { profile, index ->
- def task = tasks.register('check-neoforge-26.1.2-' + profile, Exec) {
-  group = 'verification'
-  workingDir 'targets/26.1.2'
-  commandLine wrapper + [':neoforge:check', '--console=plain', '-PbackendProfile=' + profile, '-Pmod_version=' + mod_version]
-  doFirst { environment 'JAVA_HOME', javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }.get().metadata.installationPath.asFile.absolutePath }
+// Refined Storage and SCC have no 26.3 release, so that target has no profile for them.
+def profiles = ['26.1.2': ['none','dynamics','integrated','terminals','full','ae2','rs','toms','scc','all'],
+                '26.3': ['none','dynamics','integrated','terminals','full','ae2','toms','all']]
+def integrationTasks = [:]
+profiles.each { minecraft, names ->
+ def previous = []
+ names.each { profile ->
+  def task = tasks.register('check-neoforge-' + minecraft + '-' + profile, Exec) {
+   group = 'verification'
+   workingDir 'targets/' + minecraft
+   commandLine wrapper + [':neoforge:check', '--console=plain', '-PbackendProfile=' + profile, '-Pmod_version=' + mod_version]
+   doFirst { environment 'JAVA_HOME', javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }.get().metadata.installationPath.asFile.absolutePath }
+  }
+  if (previous) { def last = previous.last(); task.configure { mustRunAfter last } }
+  previous.add(task)
  }
- if (index > 0) task.configure { mustRunAfter integrationTasks[index - 1] }
- integrationTasks.add(task)
+ integrationTasks['neoforge-' + minecraft] = previous
 }
 targets.each { id, target ->
  def launcher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(target[2]) }
@@ -23,7 +30,7 @@ targets.each { id, target ->
   commandLine wrapper + [':neoforge:test', '-PsccTests', '--console=plain', '-Pmod_version=' + mod_version]
   doFirst { environment 'JAVA_HOME', launcher.get().metadata.installationPath.asFile.absolutePath }
  } : null
- if (id == 'neoforge-26.1.2') tasks.register('check-' + id) { group = 'verification'; dependsOn integrationTasks }
+ if (integrationTasks[id]) tasks.register('check-' + id) { group = 'verification'; dependsOn integrationTasks[id] }
  else tasks.register('check-' + id, Exec) {
   group = 'verification'
   workingDir 'targets/' + target[0]
@@ -38,7 +45,7 @@ targets.each { id, target ->
   doFirst { environment 'JAVA_HOME', launcher.get().metadata.installationPath.asFile.absolutePath }
  }
  if (legacyScc != null) buildTask.configure { dependsOn legacyScc }
- if (id == 'neoforge-26.1.2') buildTask.configure { mustRunAfter integrationTasks }
+ if (integrationTasks[id]) buildTask.configure { mustRunAfter integrationTasks[id] }
  tasks.register('verify-' + id, Exec) {
   group = 'verification'
   dependsOn buildTask
@@ -46,7 +53,7 @@ targets.each { id, target ->
   commandLine 'node', 'tools/verify-jar.mjs', artifact, target[0], target[1], target[2].toString(), mod_id, mod_version
  }
 }
-tasks.register('buildAll') { group = 'build'; dependsOn ':common:check', 'check-neoforge-26.1.2'; dependsOn targets.keySet().collect { 'verify-' + it } }
+tasks.register('buildAll') { group = 'build'; dependsOn ':common:check', 'check-neoforge-26.1.2', 'check-neoforge-26.3'; dependsOn targets.keySet().collect { 'verify-' + it } }
 tasks.register('checkAll') { group = 'verification'; dependsOn ':common:check'; dependsOn targets.keySet().collect { 'check-' + it } }
 tasks.named('build') { dependsOn 'buildAll' }
 tasks.named('check') { dependsOn 'checkAll' }

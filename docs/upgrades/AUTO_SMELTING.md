@@ -68,3 +68,7 @@ Comportamento:
 - [ ] **Validação manual em jogo ([P12](../UPGRADES.md#P12)):** pendente (GUI, mochila vestida e colocada, single player, servidor dedicado e redes reais).
 
 [Critérios comuns](../UPGRADES.md#P12) · [Voltar ao catálogo](../UPGRADES.md)
+
+## Target NeoForge 26.3
+
+P01–P12: o [porte 26.3](../PORT_26_3.md) preserva o comportamento desta função com AE2, Tom's e Integrated Dynamics; Refined Storage e SCC não têm versão 26.3. O tempo de queima vem de `WorldHelper.getFuelBurnTime`. Evidências e limites no registro do porte.

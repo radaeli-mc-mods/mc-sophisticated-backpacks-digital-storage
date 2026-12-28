@@ -77,3 +77,7 @@ Comportamento previsto:
 - [ ] **Validação manual em jogo ([P12](../UPGRADES.md#P12)):** pendente de sessão em jogo (GUI, single player, servidor dedicado e redes reais).
 
 [Critérios comuns](../UPGRADES.md#P12) · [Voltar ao catálogo](../UPGRADES.md)
+
+## Target NeoForge 26.3
+
+P01–P12: o [porte 26.3](../PORT_26_3.md) preserva o comportamento desta função com AE2, Tom's e Integrated Dynamics; Refined Storage e SCC não têm versão 26.3. O fluido de XP passa por `FluidTanks`; Tom's continua recusando fluidos. O smoke de cliente clica em guardar, retirar e nos dois botões de tudo, e confere que nenhum ponto de XP se perde. Evidências e limites no registro do porte.

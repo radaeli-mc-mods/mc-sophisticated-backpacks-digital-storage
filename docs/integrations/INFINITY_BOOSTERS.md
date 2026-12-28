@@ -1,6 +1,6 @@
 # Infinity Boosters (AE2 e Refined Storage) — plano técnico
 
-Estado: **Implementado — aguardando validação in-game** (2026-12-16). Decisões aprovadas pelo CTO em 2026-12-16: D1 = (b), D2 = remover o pré-gate de dimensão, D3 = opt-in `-PinfinityBoosters`, depois ampliado pelo pedido do usuário em 2026-12-16: os run clients carregam os boosters por padrão (ver [Dependências](#dependências)). Issue #15. Branch `feat/infinity-booster-support` a partir de `main` @3430062.
+Estado: **Implementado — aguardando validação in-game** (2026-12-16). Em 2026-12-25 o [porte 26.3](../PORT_26_3.md) adotou o AE Infinity Booster 2.1.2, e o smoke de cliente desse target conferiu os dois cards; o RS Infinity Booster não tem versão 26.3. Decisões aprovadas pelo CTO em 2026-12-16: D1 = (b), D2 = remover o pré-gate de dimensão, D3 = opt-in `-PinfinityBoosters`, depois ampliado pelo pedido do usuário em 2026-12-16: os run clients carregam os boosters por padrão (ver [Dependências](#dependências)). Issue #15. Branch `feat/infinity-booster-support` a partir de `main` @3430062.
 Premissas aplicáveis: P01, P02, P03, P04, P11, P12 ([UPGRADES.md](../UPGRADES.md)).
 
 ## Objetivo
@@ -24,7 +24,7 @@ Infinity Card = qualquer distância na mesma dimensão; Dimension Card = qualque
 
 | Mod / target | Infinity Card | Dimension Card | Efeito em nós |
 | :-- | :-- | :-- | :-- |
-| AEIB 2.1.2, 3 targets | mixin em `WirelessTerminalMenuHost.testWap`: WAP ativo, `instanceof WirelessAccessPointBlockEntity`, card no slot 0 de `getInternalInventory()`, mesma dimensão → alcance ilimitado | idem, qualquer dimensão | **nenhum** (lógica fica no terminal) |
+| AEIB 2.1.2, 4 targets | mixin em `WirelessTerminalMenuHost.testWap`: WAP ativo, `instanceof WirelessAccessPointBlockEntity`, card no slot 0 de `getInternalInventory()`, mesma dimensão → alcance ilimitado | idem, qualquer dimensão | **nenhum** (lógica fica no terminal) |
 | RSIB 2.0.0, 1.20.1 | mixin `getRange()` do transmissor → `Integer.MAX_VALUE` | `MixinNetworkItemManager`: `network.canRun()` + algum nó ativo `instanceof ICardHolder` com `rsib$hasDimensionCard()` → abre sem checar alcance | alcance já vem pelo nosso laço; dimensão **não** |
 | RSIB 2.0.0, 1.21.1/26.1.2 | `WirelessTransmitterRangeModifier` nativo → `Integer.MAX_VALUE` | mixin `rsib$isValidInAnyDimension` no validador do transmissor | **tudo já vem pelo validador** |
 

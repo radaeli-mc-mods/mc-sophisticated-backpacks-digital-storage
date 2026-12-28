@@ -43,7 +43,12 @@ assert(metadata.includes(`modId="${modId}"`), 'Wrong mod ID');
 assert(metadata.includes(`version="${modVersion}+${minecraft}"`), 'Wrong mod version');
 assert(metadata.includes(minecraft), 'Missing Minecraft version');
 assert(!metadata.includes('${'), 'Unexpanded metadata');
-JSON.parse(read('pack.mcmeta'));
+const pack = JSON.parse(read('pack.mcmeta')).pack;
+if (minecraft === '26.3') {
+  // Resources 97 and data 121: a range that misses either one marks the pack as incompatible.
+  const major = format => Array.isArray(format) ? format[0] : format;
+  assert(major(pack.min_format) <= 97 && major(pack.max_format) >= 121, 'pack.mcmeta does not cover the 26.3 formats');
+}
 assert(metadata.includes(`modId="${loader}"`), 'Missing loader dependency');
 JSON.parse(read(`data/${modId}/${loader === 'forge' ? 'recipes' : 'recipe'}/unlink_upgrade.json`));
 // Check every local model and texture reference, including linked states and animation canvases.
@@ -69,7 +74,9 @@ for (const [name] of entries) {
 const recipes = loader === 'forge' ? 'recipes' : 'recipe';
 const tag = JSON.parse(read(`data/sophisticatedbackpacks/tags/${loader === 'forge' ? 'items' : 'item'}/upgrade.json`));
 const en = JSON.parse(read(`assets/${modId}/lang/en_us.json`)), pt = JSON.parse(read(`assets/${modId}/lang/pt_br.json`));
-const integratedSupported = minecraft === '26.1.2' || minecraft === '1.21.1' || (minecraft === '1.20.1' && loader === 'forge');
+// 26.1.2 and later describe items with range dispatch definitions instead of model overrides.
+const rangeDispatch = minecraft === '26.1.2' || minecraft === '26.3';
+const integratedSupported = rangeDispatch || minecraft === '1.21.1' || (minecraft === '1.20.1' && loader === 'forge');
 if (integratedSupported) {
   for (const name of ['IntegratedDynamicsStorageAdapter', 'IntegratedDynamicsFluidStorageAdapter', 'IntegratedDynamicsAccessPolicy', 'IntegratedDynamicsLinkDiscovery']) {
     assert(entries.has(packagePath + `storage/${name}.class`), `Missing Integrated foundation: ${name}`);
@@ -83,9 +90,9 @@ if (integratedSupported) {
   }
 }
 const stripKey = backend => backend === 'integrateddynamics' ? 'id' : backend;
-// Remote Terminal ships on every target; 26.1.2 verifies it with the full linked-state/animation checks below.
+// Remote Terminal ships on every target; range dispatch targets verify it with the full linked-state/animation checks below.
 const upgradeNames = ['deposit','restock','pickup','magnet','refill','feeding','alchemy','pump','xp_pump','battery','auto_smelting','crafting'];
-if (minecraft === '26.1.2') upgradeNames.push('terminal');
+if (rangeDispatch) upgradeNames.push('terminal');
 for (const upgrade of upgradeNames) {
   const item = `remote_${upgrade}_upgrade`;
   assert(tag.values.includes(`${modId}:${item}`), `Missing upgrade tag: ${item}`);
@@ -94,20 +101,20 @@ for (const upgrade of upgradeNames) {
   if (integratedSupported) {
     const backends = ['ae2', 'refinedstorage', 'toms_storage', 'scc', 'integrateddynamics'];
     const model = JSON.parse(read(`assets/${modId}/models/item/${item}.json`));
-    if (minecraft !== '26.1.2') assert.equal(model.overrides.length, 6, `Expected five backends and a canvas: ${item}`);
+    if (!rangeDispatch) assert.equal(model.overrides.length, 6, `Expected five backends and a canvas: ${item}`);
     for (const [index, backend] of backends.entries()) {
-      if (minecraft !== '26.1.2') assert.equal(model.overrides[index].predicate[`${modId}:network`], index + 1);
-      if (minecraft !== '26.1.2') assert.equal(model.overrides[index].model, `${modId}:item/${item}_linked_${backend}`);
+      if (!rangeDispatch) assert.equal(model.overrides[index].predicate[`${modId}:network`], index + 1);
+      if (!rangeDispatch) assert.equal(model.overrides[index].model, `${modId}:item/${item}_linked_${backend}`);
       for (const previous of ['unlinked', ...backends]) {
         const path = `assets/${modId}/textures/link_animation/${item}/${stripKey(previous)}_to_${stripKey(backend)}.png`;
         const strip = entries.get(path);
         assert(strip && strip.readUInt32BE(16) === 16 && strip.readUInt32BE(20) === 400, `Invalid 25-frame transition strip: ${path}`);
       }
     }
-    if (minecraft !== '26.1.2') assert.equal(model.overrides.at(-1).predicate[`${modId}:link_frame`], 1);
+    if (!rangeDispatch) assert.equal(model.overrides.at(-1).predicate[`${modId}:link_frame`], 1);
   }
   assert(en[`item.${modId}.${item}`] && pt[`item.${modId}.${item}`], `Missing translation: ${item}`);
-  if (minecraft === '26.1.2') {
+  if (rangeDispatch) {
     const definition = JSON.parse(read(`assets/${modId}/items/${item}.json`));
     for (const [index, backend] of ['ae2','refinedstorage','toms_storage','scc','integrateddynamics','canvas'].entries()) {
       const entry = definition.model.entries[index];
@@ -118,7 +125,7 @@ for (const upgrade of upgradeNames) {
     assert.equal(definition.model.entries.length, 6, `Missing linked or animation models: ${item}`);
   }
 }
-if (minecraft !== '26.1.2') {
+if (!rangeDispatch) {
   // Remote Terminal (TERMINAL plan): the item, its recipe, tag, model and translations ship on every loader.
   const item = 'remote_terminal_upgrade';
   assert(tag.values.includes(`${modId}:${item}`), `Missing upgrade tag: ${item}`);

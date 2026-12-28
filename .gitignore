@@ -34,3 +34,6 @@ libs/1.20.1/integrated/*.part
 libs/26.1.2/integrated/*.jar
 libs/26.1.2/integrated/*.part
 libs/1.20.1/*.jar
+libs/26.3/*.jar
+libs/26.3/integrated/*.jar
+libs/26.3/integrated/*.part

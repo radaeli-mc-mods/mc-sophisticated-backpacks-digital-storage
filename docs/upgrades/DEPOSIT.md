@@ -92,3 +92,7 @@ P01–P12: o [port 26.1.2](../integrations/INTEGRATED_DYNAMICS_26_1_2.md) acresc
 P08/P09/P10: Deposit persiste a oferta realmente extraída antes da inserção nos três targets. Registra cada sobra conhecida, inclusive na restauração por slot e no fallback do jogador. Falha comprovadamente sem commit permite recuperação síncrona; resultado desconhecido conserva a última oferta em quarentena, interrompe o pedido e bloqueia novas transferências/troca/desvínculo. A operação normal continua sem reserva duradoura; a exceção aprovada pela auditoria F03 mantém somente os dados necessários à resolução, sem refund integral de commits desconhecidos.
 
 Verificação F03: os testes de transferência e guards passaram nos dois NeoForge; os 16 GameTests Forge passaram. Foram injetadas falhas antes/depois de aceitação parcial e falha explicitamente sem commit; asserções cobrem custódia, restauração segura, cópia do item e ausência de repetição.
+
+## Target NeoForge 26.3
+
+P01–P12: o [porte 26.3](../PORT_26_3.md) preserva o comportamento desta função com AE2, Tom's e Integrated Dynamics; Refined Storage e SCC não têm versão 26.3. Evidências e limites no registro do porte.

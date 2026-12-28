@@ -90,4 +90,4 @@ Correção da hotbar no NeoForge 26.1.2 (P07/P12): atualizar o atlas de texturas
 
 ## Port 26.1.2 — quinto estado
 
-Integrated ocupa 5 e o canvas passa a 6 em linked_state. O exportador aceita --target 26.1.2 e grava definições de item range_dispatch; os quatro índices anteriores, sprites e tempos ficam preservados. tools/verify-upgrade-visuals.py --target 26.1.2 verifica os pixels e as 270 faixas, e o gate do JAR verifica definições e recursos empacotados. [Evidências](../integrations/INTEGRATED_DYNAMICS_26_1_2.md).
+Integrated ocupa 5 e o canvas passa a 6 em linked_state. O exportador aceita --target 26.1.2 e grava definições de item range_dispatch; os quatro índices anteriores, sprites e tempos ficam preservados. tools/verify-upgrade-visuals.py --target 26.1.2 verifica os pixels e as 270 faixas, e o gate do JAR verifica definições e recursos empacotados. O 26.3 usa o mesmo formato e os mesmos recursos (`--target 26.3`), inclusive os dos backends sem versão nesse target. [Evidências](../integrations/INTEGRATED_DYNAMICS_26_1_2.md).

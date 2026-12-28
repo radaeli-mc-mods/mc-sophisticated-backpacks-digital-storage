@@ -152,3 +152,7 @@ Alcance, energia e permissões seguem [P03](../UPGRADES.md#P03): o terminal não
 4. **Busca sincronizada com JEI/EMI:** fora desta entrega.
 
 [Critérios comuns](../UPGRADES.md#P12) · [Voltar ao catálogo](../UPGRADES.md)
+
+## Target NeoForge 26.3
+
+P01–P12: o [porte 26.3](../PORT_26_3.md) preserva o comportamento desta função com AE2, Tom's e Integrated Dynamics; Refined Storage e SCC não têm versão 26.3. Os cliques passam por `client/MouseButtons`, porque o SDL numera os botões de outra forma. O smoke de cliente confere, nas três redes, busca digitada, pilha, metade, devolução de um item, Shift + clique e rolagem. Evidências e limites no registro do porte.

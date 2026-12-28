@@ -1,0 +1,24 @@
+plugins { id 'base'; id 'net.neoforged.moddev' version '2.0.151' apply false }
+def identity = new Properties()
+file('../../gradle.properties').withInputStream { identity.load(it) }
+allprojects {
+ identity.each { k, v -> ext.set(k.toString(), providers.gradleProperty(k.toString()).getOrElse(v.toString())) }
+ group = mod_group_id
+ version = mod_version
+ repositories {
+  // NeoForm's external tools depend on ASM. Resolve it from a separate Central mirror so
+  // transient missing artifacts from repo.maven.apache.org do not fail the 26.3 matrix.
+  exclusiveContent {
+   forRepository {
+    maven {
+     name = 'googleMavenCentralAsmMirror'
+     url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+    }
+   }
+   filter { includeGroup 'org.ow2.asm' }
+  }
+  mavenCentral()
+  maven { url = 'https://maven.neoforged.net/releases' }
+  exclusiveContent { forRepository { maven { url = 'https://api.modrinth.com/maven' } }; filter { includeGroup 'maven.modrinth' } }
+ }
+}

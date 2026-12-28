@@ -40,10 +40,10 @@ def verify(preview=None, target="1.21.1"):
         original = raster(f"textures/item/{item}.png")
         states = {"unlinked": original}
         model = json.loads((PILOT / f"models/item/{item}.json").read_text())
-        if target != "26.1.2":
+        if target not in ("26.1.2", "26.3"):
             assert len(model["overrides"]) == 6, item
         for index, backend in enumerate(BACKENDS, 1):
-            if target == "26.1.2":
+            if target in ("26.1.2", "26.3"):
                 definition = json.loads((PILOT / f"items/{item}.json").read_text())["model"]
                 assert len(definition["entries"]) == 6, item
                 entry = definition["entries"][index - 1]
@@ -64,7 +64,7 @@ def verify(preview=None, target="1.21.1"):
                 assert image.getpixel((7, 1))[:3] == (176, 242, 231), item
                 assert image.getpixel((8, 1))[:3] == (54, 185, 178), item
             states[backend] = image
-        if target != "26.1.2":
+        if target not in ("26.1.2", "26.3"):
             assert model["overrides"][-1]["predicate"] == {f"{MOD}:link_frame": 1}, item
         for destination in BACKENDS:
             for source, image in states.items():
@@ -84,6 +84,6 @@ def verify(preview=None, target="1.21.1"):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--preview", type=Path)
-    parser.add_argument("--target", choices=["1.21.1", "26.1.2"], default="1.21.1")
+    parser.add_argument("--target", choices=["1.21.1", "26.1.2", "26.3"], default="1.21.1")
     args = parser.parse_args()
     verify(args.preview, args.target)
