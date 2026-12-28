@@ -100,3 +100,7 @@ Verificação F01: contrato comum passou; regressões ItemDeliveryTest passaram 
 
 
 P02/P09 — guarda de vínculo: a especialização combina a reserva própria com o bloqueio de custódia da classe base. O teste percorre todos os upgrades universais e recusa trocar/remover vínculo com entrega pendente nos três runtimes.
+
+## Target NeoForge 26.3
+
+P01–P12: o [porte 26.3](../PORT_26_3.md) preserva o comportamento desta função com AE2, Tom's e Integrated Dynamics; Refined Storage e SCC não têm versão 26.3. Evidências e limites no registro do porte.

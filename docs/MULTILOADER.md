@@ -9,8 +9,11 @@ A raiz coordena builds independentes por Minecraft, seguindo vertical-trapdoors.
 | 1.20.1 | Forge 47.4.10 | 17 | 8.11.1 |
 | 1.21.1 | NeoForge 21.1.238 | 21 | 8.11.1 |
 | 26.1.2 | NeoForge 26.1.2.124 | 25 | 9.4.0 |
+| 26.3 | NeoForge 26.3.0.119 | 25 | 9.4.0 |
 
 Forge contém os nove upgrades e AE2/RS/Tom's. NeoForge inclui também SCC. Tom's não oferece fluidos; SCC limita fluidos às identidades preservadas por sua API. O [porte 26.1.2](PORT_26_1_2.md) segue P01–P12 e os planos individuais.
+
+O [porte 26.3](PORT_26_3.md) existe só em NeoForge e tem os 13 upgrades com AE2, Tom's e Integrated Dynamics. Refined Storage, SCC, Refined Types e Applied Flux não têm versão para 26.3.
 
 ## Comandos
 
@@ -22,6 +25,7 @@ Na raiz, com JDKs 17, 21 e 25:
 .\gradlew.bat verify-forge-1.20.1
 .\gradlew.bat verify-neoforge-1.21.1
 .\gradlew.bat verify-neoforge-26.1.2
+.\gradlew.bat verify-neoforge-26.3
 ```
 
 Cada versão também aceita tarefas locais do loader. A partir de `targets/1.20.1`:
@@ -40,6 +44,14 @@ Artefatos: `targets/<minecraft>/<loader>/build/libs/<mod_id>-<mod_version>+<mine
 Os gates Forge continuam em `:forge:check`: JAR reobfuscado, refmap de `pickupDelay`, configuração Mixin, MixinExtras Jar-in-Jar e sete fixtures negativas. O JAR em `build/devlibs` não é a distribuição. A suíte 1.21.1 e seu perfil SCC foram preservados. `check-neoforge-1.21.1-scc` executa os cinco testes legados desse perfil e pertence aos gates de check/build 1.21.1, com relatórios separados.
 
 Para 26.1.2, cada perfil executa JUnit com o servidor efêmero oficial e GameTests com redes nativas. Use `-PbackendProfile=none|ae2|rs|toms|scc|all` a partir do target. O CI executa somente o perfil `all` (como nos demais loaders e versões) e publica relatórios/logs mesmo em falha. Os perfis isolados continuam disponíveis localmente, e a raiz oferece `check-neoforge-26.1.2` para a matriz completa, em sequência para não compartilhar outputs entre processos simultâneos.
+
+Para 26.3 valem as mesmas regras, com os perfis `none|ae2|toms|dynamics|integrated|terminals|full|all`; o CI executa `none`, `integrated`, `full` e `all`, como no 26.1.2, e a raiz oferece `check-neoforge-26.3`. Esse target tem ainda um smoke do cliente real, que abre uma janela e por isso não entra em `check` nem no CI. A partir de `targets/26.3`:
+
+```powershell
+.\gradlew.bat :neoforge:runClientSmoke -PbackendProfile=all --console=plain
+```
+
+A tarefa falha se faltar qualquer verificação da lista exata; relatório e capturas ficam em `targets/26.3/neoforge/build/reports/client-smoke`.
 
 A reorganização passou nas suítes Forge 1.20.1 e NeoForge 1.21.1. Registros finais e limites: [26.1.2](PORT_26_1_2.md#evidências-e-aceitação). GUI, sprites/animações, single player e multiplayer exigem validação adicional P12. Migração de mundos entre versões não integra esses testes.
 

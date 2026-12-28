@@ -1,0 +1,99 @@
+{
+  "minecraft": "26.3",
+  "loader": "neoforge",
+  "neoforge": "26.3.0.119",
+  "java": 25,
+  "auditedOn": "2026-12-25",
+  "dependencies": [
+    {
+      "id": "cyclopscore",
+      "version": "1.30.0-1260",
+      "file": "cyclopscore-26.3-neoforge-1.30.0-1260.jar",
+      "url": "https://cdn.modrinth.com/data/Z9DM0LJ4/versions/5x1MIrKs/cyclopscore-26.3-neoforge-1.30.0-1260.jar",
+      "source": "https://modrinth.com/mod/cyclops-core/version/5x1MIrKs",
+      "sha256": "5d3eaac7170c9312c0eccbafb12e5ecb72e9a5b33127f03b3d2f61ee84cd9004",
+      "license": "MIT",
+      "requiredMods": {
+        "neoforge": "[26.3.0.37-beta,)",
+        "minecraft": "[26.3,]"
+      }
+    },
+    {
+      "id": "commoncapabilities",
+      "version": "2.11.8-404",
+      "file": "commoncapabilities-26.3-neoforge-2.11.8-404.jar",
+      "url": "https://cdn.modrinth.com/data/oFXrCkDI/versions/nvwvh9mL/commoncapabilities-26.3-neoforge-2.11.8-404.jar",
+      "source": "https://modrinth.com/mod/common-capabilities/version/nvwvh9mL",
+      "sha256": "0789f9b11ff635d80be2e1fbcc2f15a6904450de94c186eb0e4797e25b4ad45c",
+      "license": "MIT",
+      "requiredMods": {
+        "cyclopscore": "[1.30.0,)",
+        "neoforge": "[26.3.0.7-beta,)",
+        "minecraft": "[26.3,]"
+      }
+    },
+    {
+      "id": "integrateddynamics",
+      "version": "1.33.4-2454",
+      "file": "integrateddynamics-26.3-neoforge-1.33.4-2454.jar",
+      "url": "https://cdn.modrinth.com/data/yYzdQHJI/versions/UWD7Gtbo/integrateddynamics-26.3-neoforge-1.33.4-2454.jar",
+      "source": "https://modrinth.com/mod/integrated-dynamics/version/UWD7Gtbo",
+      "sha256": "529a3a392ec4e95cf2120533c7d29a8a0225667e5bae00bdced0afdbd9db1249",
+      "license": "MIT",
+      "requiredMods": {
+        "cyclopscore": "[1.30.0,)",
+        "commoncapabilities": "[2.11.8,)",
+        "neoforge": "[26.3.0.7-beta,)",
+        "minecraft": "[26.3,]"
+      }
+    },
+    {
+      "id": "integratedtunnels",
+      "version": "1.9.6-836",
+      "file": "integratedtunnels-26.3-neoforge-1.9.6-836.jar",
+      "url": "https://cdn.modrinth.com/data/Etqy1Omb/versions/nU9YHumb/integratedtunnels-26.3-neoforge-1.9.6-836.jar",
+      "source": "https://modrinth.com/mod/integrated-tunnels/version/nU9YHumb",
+      "sha256": "6746d65f8c50975183daf2598405c739b09e5372c78f8bce13fdd3d883e06054",
+      "license": "MIT",
+      "requiredMods": {
+        "cyclopscore": "[1.30.0,)",
+        "integrateddynamics": "[1.33.4,)",
+        "commoncapabilities": "[2.11.8,)",
+        "neoforge": "[26.3.0.7-beta,)",
+        "minecraft": "[26.3,]"
+      }
+    },
+    {
+      "id": "integratedterminals",
+      "version": "1.7.0-1126",
+      "file": "integratedterminals-26.3-neoforge-1.7.0-1126.jar",
+      "url": "https://cdn.modrinth.com/data/HmLJoQ1K/versions/DHavC044/integratedterminals-26.3-neoforge-1.7.0-1126.jar",
+      "source": "https://modrinth.com/mod/integrated-terminals/version/DHavC044",
+      "sha256": "60b9020dcdf7b96f5ee15b0727f805f3254f0af56787db4757d60225e9d2b2d8",
+      "license": "MIT",
+      "requiredMods": {
+        "cyclopscore": "[1.30.0,)",
+        "integrateddynamics": "[1.33.4,)",
+        "commoncapabilities": "[2.11.8,)",
+        "neoforge": "[26.3.0.7-beta,)",
+        "minecraft": "[26.3,]"
+      }
+    },
+    {
+      "id": "integratedcrafting",
+      "version": "1.4.7-900",
+      "file": "integratedcrafting-26.3-neoforge-1.4.7-900.jar",
+      "url": "https://cdn.modrinth.com/data/qwpACdla/versions/kUSKeSuz/integratedcrafting-26.3-neoforge-1.4.7-900.jar",
+      "source": "https://modrinth.com/mod/integrated-crafting/version/kUSKeSuz",
+      "sha256": "13338e9fd6cb4855b0e0e7b85025e7d536a75e13bbdc256963b251f2cdc8fc5c",
+      "license": "MIT",
+      "requiredMods": {
+        "cyclopscore": "[1.30.0,)",
+        "integrateddynamics": "[1.33.4,)",
+        "commoncapabilities": "[2.11.8,)",
+        "neoforge": "[26.3.0.7-beta,)",
+        "minecraft": "[26.3,]"
+      }
+    }
+  ]
+}

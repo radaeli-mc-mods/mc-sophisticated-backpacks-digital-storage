@@ -12,7 +12,7 @@ MOD_ID = "sophisticated_backpacks_digital_storages_expansion"
 # Design key -> backend id stored in the link, in the order of the item's "network" property.
 # Upgrades not ported to every target; others are exported everywhere. The Remote Terminal ships on all three
 # (Forge 1.20.1 reuses the 1.21.1 resources through prepareSharedForgeResources).
-TARGETS = {"terminal": {"1.21.1", "1.20.1", "26.1.2"}}
+TARGETS = {"terminal": {"1.21.1", "1.20.1", "26.1.2", "26.3"}}
 BACKENDS = {"ae2": "ae2", "rs": "refinedstorage", "tss": "toms_storage", "scc": "scc", "integrateddynamics": "integrateddynamics"}
 
 
@@ -62,7 +62,7 @@ def export(upgrade, assets, backends, shared=None, target="1.21.1"):
     overrides.append({"predicate": {f"{MOD_ID}:link_frame": 1}, "model": f"{MOD_ID}:item/{canvas}"})
     write_json(assets / f"models/item/{item}.json", {**model(item), "overrides": overrides})
 
-    if target == "26.1.2":
+    if target in ("26.1.2", "26.3"):
         entries = [{"threshold": index, "model": {"type": "minecraft:model", "model": f"{MOD_ID}:item/{item}_linked_{backend}"}}
                    for index, backend in enumerate(backends.values(), 1)]
         entries.append({"threshold": len(backends) + 1, "model": {"type": "minecraft:model", "model": f"{MOD_ID}:item/{canvas}"}})
@@ -85,13 +85,13 @@ def export(upgrade, assets, backends, shared=None, target="1.21.1"):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--target", choices=["1.21.1", "1.20.1", "26.1.2"], default="1.21.1")
+    parser.add_argument("--target", choices=["1.21.1", "1.20.1", "26.1.2", "26.3"], default="1.21.1")
     parser.add_argument("--assets", type=Path, help="Optional staging/export directory, instead of writing target resources")
     args = parser.parse_args()
     loader = "forge" if args.target == "1.20.1" else "neoforge"
     assets = args.assets or ROOT / f"targets/{args.target}/{loader}/src/main/resources/assets/{MOD_ID}"
-    # NeoForge targets include the fifth backend; 26.1.2 uses range dispatch.
-    backends = BACKENDS if args.target in ["1.21.1", "26.1.2"] else {k: v for k, v in BACKENDS.items() if k != "integrateddynamics"}
+    # NeoForge targets include the fifth backend; 26.1.2 and 26.3 use range dispatch.
+    backends = BACKENDS if args.target in ["1.21.1", "26.1.2", "26.3"] else {k: v for k, v in BACKENDS.items() if k != "integrateddynamics"}
     shared = None if args.assets else ROOT / f"shared/src/main/resources/assets/{MOD_ID}"
     for name in UPGRADES:
         if args.target not in TARGETS.get(name, {args.target}):

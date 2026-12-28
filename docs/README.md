@@ -9,7 +9,8 @@ Player guides: [Linking upgrades](player/linking.md), [Filters and source priori
 - [Arquitetura implementada](ARCHITECTURE.md) — responsabilidades compartilhadas, contratos, proteções e estado atual da integração.
 - [Planos dos upgrades universais](UPGRADES.md) — premissas aprovadas, contratos, sequência e critérios de validação dos upgrades.
 - [Porte NeoForge 26.1.2](PORT_26_1_2.md) — decisões aprovadas, contratos transacionais e matriz automatizada.
-- [Base multiloader](MULTILOADER.md) — três targets, comandos, artefatos e limites de validação.
+- [Porte NeoForge 26.3](PORT_26_3.md) — escopo sem Refined Storage e SCC, mudanças da plataforma, casos de teste e evidências.
+- [Base multiloader](MULTILOADER.md) — quatro targets, comandos, artefatos e limites de validação.
 - [Linha visual dos upgrades remotos](design/UPGRADE_VISUALS.md) — guideline de sprites, cores por rede e animações de vínculo.
 
 ## Planos por upgrade
@@ -26,7 +27,7 @@ Player guides: [Linking upgrades](player/linking.md), [Filters and source priori
 - [Auto-Smelting](upgrades/AUTO_SMELTING.md) — fundição na mochila com combustível e saída pela rede.
 - [Crafting](upgrades/CRAFTING.md) — bancada com busca de ingredientes na rede e na mochila.
 - [Remote Battery](upgrades/BATTERY.md) — recarga FE de equipamento, inventário e mochila com energia da rede e da bateria nativa.
-- [Remote Terminal](upgrades/TERMINAL.md) — painel de busca e transferência da rede vinculada (Forge 1.20.1, NeoForge 1.21.1 e 26.1.2).
+- [Remote Terminal](upgrades/TERMINAL.md) — painel de busca e transferência da rede vinculada (Forge 1.20.1, NeoForge 1.21.1, 26.1.2 e 26.3).
 
 - [SCC integration](integrations/SCC.md) — audited APIs, implementation phases and pending runtime matrix.
 - [Plano de integração com Integrated Dynamics](integrations/INTEGRATED_DYNAMICS.md) — fundação, nove upgrades, gates por target e estado dos portes.

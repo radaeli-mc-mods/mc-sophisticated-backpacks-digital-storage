@@ -3,20 +3,24 @@ import java.security.MessageDigest
 
 def audited = new JsonSlurper().parse(rootProject.file('dependencies.lock.json'))
 def profile = providers.gradleProperty('backendProfile').getOrElse('none')
-def runClientRequested = gradle.startParameter.taskNames.any { it.endsWith(':runClient') || it == 'runClient' }
+def runClientRequested = gradle.startParameter.taskNames.any { it.tokenize(':').last() in ['runClient', 'runClientSmoke'] }
 def integratedBase = ['cyclopscore', 'commoncapabilities', 'integrateddynamics']
 def integratedMin = integratedBase + ['integratedtunnels']
 def integratedFull = integratedMin + ['integratedterminals', 'integratedcrafting']
 def profiles = ['none': [], 'dynamics': integratedBase, 'integrated': integratedMin, 'terminals': integratedMin + ['integratedterminals'], 'full': integratedFull, 'ae2': ['ae2'], 'rs': ['refinedstorage', 'refinedtypes'],
                 'toms': ['toms_storage'], 'scc': ['scc'],
                 'all': ['ae2', 'refinedstorage', 'refinedtypes', 'toms_storage', 'scc'] + integratedFull]
+// A target only offers the backends its manifest pins: 26.3 has no Refined Storage or SCC release.
+def pinned = audited*.id + integratedFull
+profiles.all = profiles.all.findAll { it in pinned }
+profiles = profiles.findAll { name, mods -> mods.every { it in pinned } }
 if (!profiles.containsKey(profile)) throw new GradleException("Unknown backendProfile: ${profile}")
 ext.backendProfile = profile
 def required = ['sophisticatedcore', 'sophisticatedbackpacks']
-def paths = audited.collectEntries { dep -> [(dep.id): rootProject.file("../../libs/26.1.2/${dep.file}")] }
+def paths = audited.collectEntries { dep -> [(dep.id): rootProject.file("../../libs/${minecraft_version}/${dep.file}")] }
 def integratedLock = new JsonSlurper().parse(rootProject.file('integrated-dependencies.lock.json'))
-paths.putAll(integratedLock.dependencies.collectEntries { dep -> [(dep.id): rootProject.file('../../libs/26.1.2/integrated/' + dep.file)] })
-ext.integratedDependencyDirectory = '../../libs/26.1.2/integrated'
+paths.putAll(integratedLock.dependencies.collectEntries { dep -> [(dep.id): rootProject.file("../../libs/${minecraft_version}/integrated/${dep.file}")] })
+ext.integratedDependencyDirectory = "../../libs/${minecraft_version}/integrated"
 apply from: rootProject.file('../../gradle/verify-integrated-dependencies.gradle')
 tasks.register('verifyAuditedDependencies') {
     inputs.file(rootProject.file('dependencies.lock.json'))

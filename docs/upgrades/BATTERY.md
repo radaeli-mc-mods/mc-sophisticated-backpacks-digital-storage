@@ -88,3 +88,7 @@ Comportamento:
 - [ ] **Validação manual em jogo ([P12](../UPGRADES.md#P12)):** GUI nos três targets, recarga com Mekanism/Powah/Create/AE2, células FE do Applied Flux e do Refined Types, baterias ID, piso de reserva, prioridade com Battery nativo, Tom’s pausado, single player e servidor dedicado.
 
 [Critérios comuns](../UPGRADES.md#P12) · [Voltar ao catálogo](../UPGRADES.md)
+
+## Target NeoForge 26.3
+
+P01–P12: o [porte 26.3](../PORT_26_3.md) preserva o comportamento desta função com AE2, Tom's e Integrated Dynamics; Refined Storage e SCC não têm versão 26.3. Sem Applied Flux e Refined Types para 26.3: no AE2 a energia vem só da rede, com a reserva configurada; no Integrated Dynamics, das baterias. Tom's responde que não tem energia. GameTests novos: `battery_network_ae2`, `battery_stored_integrateddynamics` e `battery_unsupported_toms_storage`. Evidências e limites no registro do porte.

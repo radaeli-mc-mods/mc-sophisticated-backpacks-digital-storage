@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "EQE",
+    "DTD",
+    "RNR"
+  ],
+  "key": {
+    "E": "minecraft:ender_eye",
+    "Q": "minecraft:end_rod",
+    "D": "minecraft:netherite_ingot",
+    "R": "minecraft:comparator",
+    "N": "sophisticatedbackpacks:upgrade_base",
+    "T": "#sophisticated_backpacks_digital_storages_expansion:remote_terminal_sources"
+  },
+  "result": {
+    "id": "sophisticated_backpacks_digital_storages_expansion:remote_terminal_upgrade",
+    "count": 1
+  }
+}

@@ -10,7 +10,8 @@
     ":common:check",
     ":check-forge-1.20.1",
     ":check-neoforge-1.21.1",
-    ":check-neoforge-26.1.2"
+    ":check-neoforge-26.1.2",
+    ":check-neoforge-26.3"
   ],
   "curseforge": {
     "projectId": "1742266",
@@ -75,6 +76,26 @@
         "sophisticated-core(required)",
         "applied-energistics-2(optional)",
         "refined-storage(optional)",
+        "toms-storage(optional)"
+      ]
+    },
+    {
+      "id": "neoforge-26.3",
+      "task": ":verify-neoforge-26.3",
+      "files": [
+        "targets/26.3/neoforge/build/libs/sophisticated_backpacks_digital_storages_expansion-*+26.3-neoforge.jar"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "gameVersions": [
+        "26.3"
+      ],
+      "java": 25,
+      "dependencies": [
+        "sophisticated-backpacks(required)",
+        "sophisticated-core(required)",
+        "applied-energistics-2(optional)",
         "toms-storage(optional)"
       ]
     }

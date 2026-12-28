@@ -1,6 +1,6 @@
 # Upgrade catalog
 
-All twelve upgrades use the same item-linking system and can connect to AE2, Refined Storage, Tom's Simple Storage, or Integrated Dynamics with Integrated Tunnels on all three supported targets. SCC 1.5.3+ is supported on NeoForge 1.21.1; use SCC 1.6.5 on NeoForge 26.1.2.
+All twelve upgrades use the same item-linking system and can connect to AE2, Refined Storage, Tom's Simple Storage, or Integrated Dynamics with Integrated Tunnels on Forge 1.20.1 and NeoForge 1.21.1/26.1.2. NeoForge 26.3 supports AE2, Tom's Simple Storage, and Integrated Dynamics. SCC 1.5.3+ is supported on NeoForge 1.21.1; use SCC 1.6.5 on NeoForge 26.1.2.
 
 | Icon | Upgrade | Function |
 | --- | --- | --- |

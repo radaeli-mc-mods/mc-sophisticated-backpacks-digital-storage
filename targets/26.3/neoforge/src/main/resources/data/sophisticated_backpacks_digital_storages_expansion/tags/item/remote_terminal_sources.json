@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ae2:wireless_terminal",
+      "required": false
+    },
+    {
+      "id": "toms_storage:adv_wireless_terminal",
+      "required": false
+    },
+    {
+      "id": "integratedterminals:part_terminal_storage",
+      "required": false
+    },
+    {
+      "id": "scc:wall_terminal",
+      "required": false
+    },
+    {
+      "id": "refinedstorage:wireless_grid",
+      "required": false
+    }
+  ]
+}

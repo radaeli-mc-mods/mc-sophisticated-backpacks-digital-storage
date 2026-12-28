@@ -5,6 +5,7 @@ Cada versão tem seu próprio build e dependências fixadas. Nenhum mod de stora
 - Forge 1.20.1: coordenadas imutáveis em `targets/1.20.1/forge/build.gradle`.
 - NeoForge 1.21.1: coordenadas em `targets/1.21.1/neoforge/build.gradle`, mais SCC 1.5.3 versionado e validado por SHA-256.
 - NeoForge 26.1.2: arquivos, URLs imutáveis e SHA-256 em `targets/26.1.2/dependencies.lock.json`. Core 1.5.34.2469, Backpacks 3.26.20.2250, AE2 26.1.13-beta, RS 3.2.1, Tom's 2.10.3, SCC 1.6.5, GuideME 26.1.14-beta e os addons de energia do Remote Battery, Applied Flux 26.1-1.0.1 e Refined Types 26.1.2-1.0.3.
+- NeoForge 26.3: arquivos, URLs imutáveis e SHA-256 em `targets/26.3/dependencies.lock.json`. Core 1.5.53.2547, Backpacks 3.26.30.2302, AE2 26.3.3-alpha, Tom's 2.12.4, GuideME 26.3.7-alpha e AE Infinity Booster 2.1.2. Refined Storage, Refined Types, Applied Flux, RS Infinity Booster e SCC não têm versão 26.3.
 - Addons de energia em 1.20.1 e 1.21.1: Applied Flux (1.20 1.3.7, 1.21 2.1.5) e Refined Types (1.21.1 0.3.2), por coordenadas Modrinth imutáveis, somente para compilação.
 
 ## Infinity Boosters (opcionais)
@@ -16,6 +17,7 @@ AE Infinity Booster 2.1.2 e RS Infinity Booster 2.0.0 nunca entram no JAR do add
 | 1.20.1 | AE `vBYlXz92`, RS `A8nPq92k` (Modrinth) | só RS `A8nPq92k`; AE não carrega (ver nota) | idem |
 | 1.21.1 | AE `o6wxxkpj` (Modrinth) | AE `o6wxxkpj`, RS `NBulw2vg` | idem |
 | 26.1.2 | entradas `aeinfinitybooster` e `rsinfinitybooster` do manifesto | as mesmas | idem |
+| 26.3 | entrada `aeinfinitybooster` do manifesto | a mesma, também em `runClientSmoke` | idem |
 
 O runtime só inclui o booster cujo backend está no perfil: AE com `ae2`, RS com `refinedstorage`. `gameTest` e servidores nunca os carregam sem `-PinfinityBoosters`. Exemplo para os demais runs: `gradlew :neoforge:runServer -PbackendProfile=all -PinfinityBoosters`.
 
@@ -32,6 +34,12 @@ Perfis de runtime/testes: `none` (padrão), `ae2`, `rs`, `toms`, `scc`, `all`. `
 A auditoria usa JARs exatos, `javap` e fontes geradas localmente. Código de terceiros decompilado permanece em diretórios ignorados de build e não é distribuído.
 
 Veja [multiloader](../docs/MULTILOADER.md) e [porte 26.1.2](../docs/PORT_26_1_2.md).
+
+## Target 26.3
+
+Segue as regras do 26.1.2, com os arquivos em `libs/26.3` e `libs/26.3/integrated`. Nenhum JAR é versionado: todos vêm das origens fixadas. Perfis: `none` (padrão), `ae2`, `toms`, `dynamics`, `integrated`, `terminals`, `full` e `all`.
+
+O manifesto [integrated-dependencies.lock.json](../targets/26.3/integrated-dependencies.lock.json) fixa Cyclops Core 1.30.0, Common Capabilities 2.11.8, Integrated Dynamics 1.33.4, Tunnels 1.9.6, Terminals 1.7.0 e Crafting 1.4.7. A numeração dessa linha é menor que a do 26.1.2, mas os arquivos são os publicados para 26.3. Veja o [porte 26.3](../docs/PORT_26_3.md).
 
 ## Piloto Integrated Dynamics — fase 0 (1.21.1)
 

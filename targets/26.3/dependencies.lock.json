@@ -1,0 +1,50 @@
+[
+  {
+    "id": "sophisticatedcore",
+    "file": "sophisticatedcore-26.3-1.5.53.2547.jar",
+    "url": "https://cdn.modrinth.com/data/nmoqTijg/versions/HqsMrSc6/sophisticatedcore-26.3-1.5.53.2547.jar",
+    "sha256": "f4a5b603051202da7026cc0efcd3c4adcfcb26c5af3464751548e4ff2a71f13a",
+    "version": "26.3-1.5.53.2547",
+    "source": "https://modrinth.com/project/nmoqTijg/version/HqsMrSc6"
+  },
+  {
+    "id": "sophisticatedbackpacks",
+    "file": "sophisticatedbackpacks-26.3-3.26.30.2302.jar",
+    "url": "https://cdn.modrinth.com/data/TyCTlI4b/versions/GjA3tUPf/sophisticatedbackpacks-26.3-3.26.30.2302.jar",
+    "sha256": "3d11c659429af8c626443d156afcf54230d5b4ada4de909d4f6c95c4371b1582",
+    "version": "26.3-3.26.30.2302",
+    "source": "https://modrinth.com/project/TyCTlI4b/version/GjA3tUPf"
+  },
+  {
+    "id": "ae2",
+    "file": "appliedenergistics2-26.3.3-alpha.jar",
+    "url": "https://cdn.modrinth.com/data/XxWD5pD3/versions/xByGLM4z/appliedenergistics2-26.3.3-alpha.jar",
+    "sha256": "04979b77d65dbd957c59f21b0cc77a1998b7675f6c3fda04ca6638753654c672",
+    "version": "26.3.3-alpha",
+    "source": "https://modrinth.com/project/XxWD5pD3/version/xByGLM4z"
+  },
+  {
+    "id": "toms_storage",
+    "file": "toms_storage-26.3-2.12.4.jar",
+    "url": "https://cdn.modrinth.com/data/XZNI4Cpy/versions/Ul4WBjra/toms_storage-26.3-2.12.4.jar",
+    "sha256": "235201a63fa3d88d8bb445b169631d01b4397a6d5fc0dc444af3a497efebb038",
+    "version": "26.3-2.12.4",
+    "source": "https://modrinth.com/project/XZNI4Cpy/version/Ul4WBjra"
+  },
+  {
+    "id": "guideme",
+    "file": "guideme-26.3.7-alpha.jar",
+    "url": "https://cdn.modrinth.com/data/Ck4E7v7R/versions/fDhc3PEw/guideme-26.3.7-alpha.jar",
+    "sha256": "e116421294e4d16489bb008f24cb04cf0dc2319461f64fe1773f1d7d53aaa802",
+    "version": "26.3.7-alpha",
+    "source": "https://modrinth.com/project/Ck4E7v7R/version/fDhc3PEw"
+  },
+  {
+    "id": "aeinfinitybooster",
+    "file": "aeinfinitybooster-neoforge-2.1.2+mc26.3.jar",
+    "url": "https://cdn.modrinth.com/data/VQhDBNs8/versions/3Scmnaw5/aeinfinitybooster-neoforge-2.1.2%2Bmc26.3.jar",
+    "sha256": "6bea7fa278cf1ace8cb94738c01dd19915be04d3f9a6f008bf85121a9e851fce",
+    "version": "2.1.2+neoforge-26.3",
+    "source": "https://modrinth.com/project/VQhDBNs8/version/3Scmnaw5"
+  }
+]

@@ -68,6 +68,35 @@ jobs:
             runs/26.1.2/gametest-*/logs/**
           if-no-files-found: error
 
+  integration-263:
+    name: NeoForge 26.3 / ${{ matrix.profile }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [none, integrated, full, all]
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - uses: radaeli-mc-mods/mc-ci/actions/setup-build@main
+        with: {java: '25'}
+      - name: Unit tests and native network GameTests
+        working-directory: targets/26.3
+        shell: bash
+        run: |
+          set -o pipefail
+          sh ./gradlew :neoforge:check -PbackendProfile=${{ matrix.profile }} --console=plain --stacktrace 2>&1 | tee integration-${{ matrix.profile }}.log
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: integration-26.3-${{ matrix.profile }}
+          path: |
+            targets/26.3/neoforge/build/reports/**
+            targets/26.3/neoforge/build/test-results/**
+            targets/26.3/integration-*.log
+            runs/26.3/gametest-*/logs/**
+          if-no-files-found: error
+
   integration-121:
     name: NeoForge 1.21.1 access / ${{ matrix.profile }}
     runs-on: ubuntu-latest
