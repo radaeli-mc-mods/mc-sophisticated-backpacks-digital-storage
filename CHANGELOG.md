@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.13.0-beta.1] - 2026-12-28
+
+### Added
+
+- Added a NeoForge 26.3 version with every remote upgrade for Applied Energistics 2, Tom's Simple Storage, and Integrated Dynamics networks; Refined Storage and SCC are not available on 26.3.
+
 ## [0.12.0-beta.1] - 2026-12-16
 
 ### Added
