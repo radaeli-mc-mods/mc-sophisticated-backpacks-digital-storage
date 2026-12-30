@@ -22,9 +22,13 @@ public final class RemoteTerminalScreenShift {
         return APPLIED.getOrDefault(screen, 0);
     }
 
-    /** The storage GUI's centered left position, independent of the current shift. */
+    /**
+     * The storage GUI's centered left position, independent of the current shift. It comes from the sizes instead of
+     * adding the shift back to {@code getGuiLeft()}: if the shift is ever not applied, that sum grows on every rebuild
+     * and freezes the game.
+     */
     static int baseLeftPos(StorageScreenBase<?> screen) {
-        return screen.getGuiLeft() + appliedShift(screen);
+        return (screen.width - screen.getImageWidth()) / 2;
     }
 
     static void request(StorageScreenBase<?> screen, int shift) {

@@ -8,6 +8,7 @@ import net.p3pp3rf1y.sophisticatedcore.common.gui.StorageContainerMenuBase;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -32,6 +33,21 @@ public abstract class StorageScreenTerminalShiftMixin<S extends StorageContainer
             target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;init()V", shift = At.Shift.AFTER))
     private void sophisticatedBackpackIsAddon$shiftForTerminal(CallbackInfo ci) {
         leftPos -= RemoteTerminalScreenShift.appliedShift(this);
+    }
+
+    // Sophisticated centers the two backgrounds on the screen width, not on leftPos, so they need the same shift.
+    @ModifyArg(method = "renderBg", at = @At(value = "INVOKE",
+            target = "Lnet/p3pp3rf1y/sophisticatedcore/client/gui/StorageScreenBase;drawInventoryBg(Lnet/minecraft/client/gui/GuiGraphics;IILnet/minecraft/resources/ResourceLocation;)V"), index = 1)
+    private int sophisticatedBackpackIsAddon$shiftInventoryBackground(int x) {
+        return x - RemoteTerminalScreenShift.appliedShift(this);
+    }
+
+    // renderBg draws the slots itself; with a scroll panel they are drawn through drawSlotBg(GuiGraphics, int).
+    @ModifyArg(method = {"renderBg", "drawSlotBg(Lnet/minecraft/client/gui/GuiGraphics;I)V"}, at = @At(value = "INVOKE",
+            target = "Lnet/p3pp3rf1y/sophisticatedcore/client/gui/StorageScreenBase;drawSlotBg(Lnet/minecraft/client/gui/GuiGraphics;III)V"),
+            index = 1, require = 2)
+    private int sophisticatedBackpackIsAddon$shiftSlotBackground(int x) {
+        return x - RemoteTerminalScreenShift.appliedShift(this);
     }
 
     @Inject(method = "mouseClicked", at = @At("RETURN"))
