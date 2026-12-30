@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0-beta.2] - 2026-12-30
+
+### Fixed
+
+- Fixed the game freezing when opening the Remote Terminal on narrow screens on NeoForge 26.1.2 and 26.3.
+- Fixed the backpack background staying in place when the Remote Terminal moves the backpack on Forge 1.20.1 and NeoForge 1.21.1.
+
 ## [0.13.0-beta.1] - 2026-12-28
 
 ### Added

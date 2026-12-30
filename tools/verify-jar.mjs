@@ -140,9 +140,12 @@ for (const name of ['PickupContextMixin','MagnetUpgradeWrapperAccessor','ItemEnt
   assert(mixins.mixins.includes(name), `Missing Mixin: ${name}`);
   assert(entries.has(packagePath + 'mixin/' + name + '.class'), `Missing Mixin class: ${name}`);
 }
-const terminalClientMixin = minecraft === '1.20.1' ? 'AbstractContainerScreenTerminalShiftMixin' : 'StorageScreenTerminalShiftMixin';
+// Forge 1.20.1 moves leftPos on the vanilla screen and the backgrounds on the Sophisticated one.
+const terminalClientMixins = ['StorageScreenTerminalShiftMixin', ...(minecraft === '1.20.1' ? ['AbstractContainerScreenTerminalShiftMixin'] : [])];
 assert(mixins.mixins.includes('StorageContainerQuickMoveMixin'), 'Missing Mixin: StorageContainerQuickMoveMixin');
 assert(entries.has(packagePath + 'mixin/StorageContainerQuickMoveMixin.class'), 'Missing Mixin class: StorageContainerQuickMoveMixin');
-assert((mixins.client ?? []).includes('client.' + terminalClientMixin), `Missing client Mixin: ${terminalClientMixin}`);
-assert(entries.has(packagePath + 'mixin/client/' + terminalClientMixin + '.class'), `Missing client Mixin class: ${terminalClientMixin}`);
+for (const name of terminalClientMixins) {
+  assert((mixins.client ?? []).includes('client.' + name), `Missing client Mixin: ${name}`);
+  assert(entries.has(packagePath + 'mixin/client/' + name + '.class'), `Missing client Mixin class: ${name}`);
+}
 console.log(`Verified ${loader} ${minecraft}: ${upgradeNames.length} upgrades, resources, metadata, bytecode and packaging`);
